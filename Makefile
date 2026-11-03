@@ -5,7 +5,7 @@ CXXFLAGS = -O2 -Wall
 
 TARGETS = SERDA.exe THP.exe FVAM.exe VAM.exe SAM.exe IHW.exe RBSM.exe CSM.exe benchmark.exe
 
-all: $(TARGETS) CSM2.exe
+all: $(TARGETS)
 
 SERDA.exe: src/SERDA.c
 	$(CC) $(CFLAGS) src/SERDA.c -o SERDA.exe
@@ -31,9 +31,6 @@ RBSM.exe: src/RBSM.cpp
 CSM.exe: src/CSM.cpp
 	$(CXX) $(CXXFLAGS) src/CSM.cpp -o CSM.exe
 
-CSM2.exe: src/CSM.cpp
-	$(CXX) $(CXXFLAGS) src/CSM.cpp -o CSM2.exe
-
 benchmark.exe: src/benchmark.cpp
 	$(CXX) $(CXXFLAGS) src/benchmark.cpp -o benchmark.exe
 
@@ -42,7 +39,7 @@ benchmark: all
 
 clean:
 ifeq ($(OS),Windows_NT)
-	-del /Q /F $(TARGETS) CSM2.exe *.o 2>nul || exit 0
+	-del /Q /F $(TARGETS) *.o 2>nul || exit 0
 else
-	rm -f $(TARGETS) CSM2.exe *.o
+	rm -f $(TARGETS) *.o
 endif

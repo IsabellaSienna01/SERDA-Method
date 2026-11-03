@@ -110,44 +110,79 @@ void findDonatur(int *donaturRow, int *receiverRow, int *donationCol, float *rat
 	*ratioflc = (float)s[localDon[smallestIndex]] * matrix[localDon[smallestIndex]][smallestIndex];
 	*ratioslc = (float)s[localRec[smallestIndex]] * matrix[localRec[smallestIndex]][smallestIndex];
 	
-	//jika ada yang sama (flag == 1)
-	if(flag == 1){
-		int priority1, priority2, maxDon1, maxDon2;
-		for(j = 0; j < col; j++){
-			if(localSmallest[j] == localSmallest[smallestIndex]){
-				//Hitung rasio untuk perbandingan
-				float currRatioFLC = (float)s[localDon[j]] * matrix[localDon[j]][j];
-				float currRatioSLC = (float)s[localRec[j]] * matrix[localRec[j]][j];
-
-				priority1 = localDon[j];
-				priority2 = localRec[j];
+	//donasi paling optimal
+	if(!flag) {
+		*donaturRow = localDon[smallestIndex];
+		*receiverRow = localRec[smallestIndex];
+		*donationCol = smallestIndex;
+	} else {
+		int donCapability1, donCapability2, maxDon1, maxDon2, priority1, priority2;
+		for (j = smallestIndex + 1; j < col; j++){
+			if(localSmallest[smallestIndex] == localSmallest[j]){
+				//cari kapabilitas donasi kedua donatur
+				donCapability1 = supply[ localDon[smallestIndex] ][smallestIndex];
+				donCapability2 = supply[ localDon[j] ][j];
 				
-				maxDon1 = s[ priority1 ] - sumRow[ priority1 ]; 
-				maxDon2 = s[ priority2 ] - sumRow[ priority2 ];
+				//cari kapasitas donasi keduanya
+				////cari prioritas satisfied 1
+				if(*ratioflc > *ratioslc) 							//prioritas donatur satisfied
+					priority1 = localDon[smallestIndex];
+				else if (*ratioflc < *ratioslc) 					//prioritas receiver satisfied
+					priority1 = localRec[smallestIndex];
+				else if (localDon[smallestIndex] < localRec[smallestIndex])		//satisfied index terkecil
+					priority1 = localDon[smallestIndex];
+				else
+					priority1 = localRec[smallestIndex];
 				
+				////cari kapasitas prioritas satisfied 1
+				maxDon1 = s[ priority1 ] - sumRow[ priority1 ];
 				if(maxDon1 < 0) maxDon1 *= -1;
-				if(maxDon2 < 0) maxDon2 *= -1;
 
-				if(currRatioFLC > *ratioflc){
-					smallestIndex = j;
-					*ratioflc = currRatioFLC;
-					*ratioslc = currRatioSLC;
-				} else if(currRatioFLC == *ratioflc){
-					if(maxDon1 < maxDon2){
-						if(currRatioSLC > *ratioslc){
-							smallestIndex = j;
-							*ratioflc = currRatioFLC;
-							*ratioslc = currRatioSLC;
-						}
+				////cari prioritas satisfied 2
+				if(*ratioflc > *ratioslc) 						//prioritas donatur satisfied
+					priority2 = localDon[j];
+				else if (*ratioflc < *ratioslc) 				//prioritas receiver satisfied
+					priority2 = localRec[j];
+				else if (localDon[j] < localRec[j])		//satisfied index terkecil
+					priority2 = localDon[j];
+				else
+					priority2 = localRec[j];
+					
+				////cari kapasitas prioritas satisfied 2
+				maxDon2 = s[ priority2 ] - sumRow[ priority2 ];
+				if(maxDon2 < 0) maxDon1 *= -1; // <-- BUG ASLI DARI KODE KONSOL LAMA
+				
+				//tentukan jumlah donasi
+				if(donCapability1 < maxDon1) maxDon1 = donCapability1;
+				if(donCapability2 < maxDon2) maxDon2 = donCapability2;
+				
+				//bandingkan jumlah donasi
+				if(maxDon1 < maxDon2) {
+					*donaturRow = localDon[smallestIndex];
+					*receiverRow = localRec[smallestIndex];
+					*donationCol = smallestIndex;
+				} 
+				//jika maxDon sama
+				else{
+					//tentukan maxDon * cell
+					int hasilKali1 = maxDon1 * matrix[ localDon[smallestIndex] ][smallestIndex];
+					int hasilKali2 = maxDon2 * matrix[ localDon[j] ][j];
+					
+					if(hasilKali1 <= hasilKali2) {
+						*donaturRow = localDon[smallestIndex];
+						*receiverRow = localRec[smallestIndex];
+						*donationCol = smallestIndex;
+					}
+					else{
+						*donaturRow = localDon[j];
+						*receiverRow = localRec[j];
+						*donationCol = j;
+						smallestIndex = j;
 					}
 				}
 			}
 		}
 	}
-	
-	*donaturRow = localDon[smallestIndex];
-	*receiverRow = localRec[smallestIndex];
-	*donationCol = smallestIndex;
 }
 
 void donate(int *donaturRow, int *receiverRow, int *donationCol, float ratioflc, float ratioslc) {

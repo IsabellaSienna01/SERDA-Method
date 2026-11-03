@@ -77,6 +77,7 @@ Terdapat 8 metode IBFS yang terintegrasi di dalam repositori:
 │   ├── benchmark_details.csv   # Detail biaya dan gap per testcase
 │   └── benchmark_report.txt    # Laporan teks terstruktur hasil benchmark
 ├── Makefile                    # Script build otomasi GCC/G++
+├── .gitattributes              # Konfigurasi normalisasi line-ending & binary git
 └── README.md                   # Dokumentasi proyek ini
 ```
 
@@ -106,6 +107,13 @@ g++ -O2 -Wall src/RBSM.cpp -o RBSM.exe
 g++ -O2 -Wall src/CSM.cpp -o CSM.exe
 g++ -O2 -Wall src/benchmark.cpp -o benchmark.exe
 ```
+
+### Membersihkan Hasil Kompilasi (`make clean`):
+Untuk menghapus seluruh file executable (`.exe`) dan file objek sementara (`.o`) yang telah dikompilasi:
+```bash
+make clean
+```
+Perintah ini dirancang *cross-platform* (otomatis mendeteksi sistem operasi Windows menggunakan perintah `del` atau Linux/macOS menggunakan `rm`), sehingga repository dapat kembali bersih hanya menyisakan kode sumber, dataset, dan laporan hasil tanpa menyertakan file biner yang tidak perlu.
 
 ---
 
@@ -218,14 +226,14 @@ Tabel berikut merupakan hasil eksekusi aktual dari 552 kombinasi pengujian ($69 
 
 | Method | Optimal Hits | Total TC | Accuracy (%) | Mean Gap (%) | Median Gap (%) | Max Gap (%) | Std Dev (%) | Feasibility | Avg Time (ms) |
 |:---|---:|---:|---:|---:|---:|---:|---:|:---:|---:|
-| **SERDA** | **57 / 69** | 69 | **82.61%** | **0.45%** | **0.00%** | **9.49%** | **1.53%** | 69 / 69 | 0.087 ms |
-| **SAM** | 48 / 69 | 69 | 69.57% | 2.12% | 0.00% | 21.53% | 4.26% | 69 / 69 | 0.319 ms |
-| **CSM** | 45 / 69 | 69 | 65.22% | 2.53% | 0.00% | 32.66% | 5.35% | 69 / 69 | 0.362 ms |
-| **RBSM** | 44 / 69 | 69 | 63.77% | 2.65% | 0.00% | 26.80% | 5.33% | 69 / 69 | 0.551 ms |
-| **IHW** | 40 / 69 | 69 | 57.97% | 4.44% | 0.00% | 66.99% | 10.41% | 69 / 69 | 0.667 ms |
-| **VAM** | 36 / 69 | 69 | 52.17% | 3.57% | 0.00% | 21.14% | 5.44% | 69 / 69 | 0.638 ms |
-| **THP** | 29 / 69 | 69 | 42.03% | 5.19% | 1.22% | 72.73% | 11.27% | 69 / 69 | 0.029 ms |
-| **FVAM** | 28 / 69 | 69 | 40.58% | 4.19% | 0.41% | 48.33% | 7.46% | 69 / 69 | 0.087 ms |
+| **SERDA** | **57 / 69** | 69 | **82.61%** | **0.45%** | **0.00%** | **9.49%** | **1.53%** | 69 / 69 | 0.101 ms |
+| **SAM** | 48 / 69 | 69 | 69.57% | 2.12% | 0.00% | 21.53% | 4.26% | 69 / 69 | 0.174 ms |
+| **CSM** | 45 / 69 | 69 | 65.22% | 2.53% | 0.00% | 32.66% | 5.35% | 69 / 69 | 0.159 ms |
+| **RBSM** | 45 / 69 | 69 | 65.22% | 2.33% | 0.00% | 28.31% | 4.77% | 69 / 69 | 0.290 ms |
+| **IHW** | 40 / 69 | 69 | 57.97% | 4.44% | 0.00% | 66.99% | 10.41% | 69 / 69 | 0.638 ms |
+| **VAM** | 36 / 69 | 69 | 52.17% | 3.57% | 0.00% | 21.14% | 5.44% | 69 / 69 | 0.406 ms |
+| **THP** | 29 / 69 | 69 | 42.03% | 5.19% | 1.22% | 72.73% | 11.27% | 69 / 69 | 0.015 ms |
+| **FVAM** | 28 / 69 | 69 | 40.58% | 4.19% | 0.41% | 48.33% | 7.46% | 69 / 69 | 0.130 ms |
 
 ---
 
