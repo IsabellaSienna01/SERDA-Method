@@ -370,9 +370,15 @@ Total Transportation Cost SERDA = 5600.00 (Optimal)
 ### 5.2 Tracing Kasus Perangkap Biaya VAM: `G3_N35.txt`
 Kasus ini menunjukkan situasi di mana VAM standar menghasilkan solusi suboptimal akibat alokasi pada sel berbiaya mahal di iterasi akhir.
 
-- **Matriks Biaya ($C_{ij}$)**:
-  $$\begin{bmatrix} 1 & 6 & 5 & 9 \\ 3 & 2 & 4 & 15 \\ 8 & 9 & 3 & 10 \end{bmatrix}$$
-- **Suplai**: $[20, 25, 15]$, **Permintaan**: $[15, 15, 10, 20]$
+**Tabel Matriks Biaya dan Kapasitas ($C_{ij}$):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 | Suplai ($S_i$) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **S1** | 1 | 6 | 5 | 9 | **20** |
+| **S2** | 3 | 2 | 4 | 15 | **25** |
+| **S3** | 8 | 9 | 3 | 10 | **15** |
+| **Permintaan ($D_j$)** | **15** | **15** | **10** | **20** | **60** |
+
 - **Solusi Optimal Eksak**: **280**
 
 #### Eksekusi SERDA Method (Hasil: 280 — Optimal):
@@ -384,23 +390,42 @@ Iterasi 4: Garis Baris 1 terpilih | Alokasi sel [1, 4] = 15 unit (Biaya = 9) | S
 Iterasi 5: Garis Baris 3 terpilih | Alokasi sel [3, 3] = 10 unit (Biaya = 3) | Demand 3 habis
 Iterasi 6: Garis Baris 3 terpilih | Alokasi sel [3, 4] = 5 unit  (Biaya = 10)| Selesai
 ```
-- **Matriks Alokasi SERDA**:
-  $$\begin{bmatrix} 5 & 0 & 0 & 15 \\ 10 & 15 & 0 & 0 \\ 0 & 0 & 10 & 5 \end{bmatrix} \implies \text{Total Cost} = \mathbf{280}$$
+
+**Matriks Alokasi SERDA (Total Biaya = 280):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 |
+| :---: | :---: | :---: | :---: | :---: |
+| **S1** | 5 | 0 | 0 | 15 |
+| **S2** | 10 | 15 | 0 | 0 |
+| **S3** | 0 | 0 | 10 | 5 |
 
 #### Perbandingan dengan VAM Standar (Hasil: 320 — Suboptimal +14.29%):
 Pada VAM standar, iterasi ke-2 menghabiskan seluruh sisa permintaan Kolom 1 pada sel $[1, 1]$ (15 unit). Akibatnya, pada iterasi ke-4, sisa suplai Baris 2 (10 unit) **terpaksa dialokasikan ke sel $[2, 4]$ dengan biaya 15**.
-- **Matriks Alokasi VAM**:
-  $$\begin{bmatrix} 15 & 0 & 0 & 5 \\ 0 & 15 & 0 & \mathbf{10} \\ 0 & 0 & 10 & 5 \end{bmatrix} \implies \text{Total Cost} = \mathbf{320}$$
-- **Penyebab**: Nilai $CR_{ij}$ pada SERDA memperhitungkan bahwa sel $[2, 4]$ memiliki deviasi biaya yang tinggi terhadap rata-rata baris dan kolomnya, sehingga SERDA terlebih dahulu mengalokasikan Baris 2 ke sel $[2, 1]$ yang berbiaya 3.
+
+**Matriks Alokasi VAM Standar (Total Biaya = 320):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 |
+| :---: | :---: | :---: | :---: | :---: |
+| **S1** | 15 | 0 | 0 | 5 |
+| **S2** | 0 | 15 | 0 | **10** |
+| **S3** | 0 | 0 | 10 | 5 |
+
+- **Penyebab**: Nilai $CR_{ij}$ pada SERDA memperhitungkan bahwa sel $[2, 4]$ memiliki deviasi biaya yang tinggi terhadap rata-rata baris dan kolomnya ($AVG_i$ dan $AVG_j$), sehingga SERDA terlebih dahulu mengalokasikan Baris 2 ke sel $[2, 1]$ yang berbiaya 3.
 
 ---
 
 ### 5.3 Tracing Kasus Penalti Kolom Dini: `G2_N14.txt`
 Kasus ini menunjukkan efektivitas penalti relatif SERDA dalam mengamankan alokasi kolom sebelum kapasitas suplai terpakai habis pada baris lain.
 
-- **Matriks Biaya ($C_{ij}$)**:
-  $$\begin{bmatrix} 4 & 6 & 8 & 8 \\ 6 & 8 & 6 & 7 \\ 5 & 7 & 6 & 8 \end{bmatrix}$$
-- **Suplai**: $[40, 60, 50]$, **Permintaan**: $[20, 30, 50, 50]$
+**Tabel Matriks Biaya dan Kapasitas ($C_{ij}$):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 | Suplai ($S_i$) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **S1** | 4 | 6 | 8 | 8 | **40** |
+| **S2** | 6 | 8 | 6 | 7 | **60** |
+| **S3** | 5 | 7 | 6 | 8 | **50** |
+| **Permintaan ($D_j$)** | **20** | **30** | **50** | **50** | **150** |
+
 - **Solusi Optimal Eksak**: **920**
 
 #### Eksekusi SERDA Method (Hasil: 920 — Optimal):
@@ -412,13 +437,26 @@ Iterasi 4: Garis Baris 1 terpilih | Alokasi sel [1, 1] = 20 unit (Biaya = 4) | D
 Iterasi 5: Garis Baris 1 terpilih | Alokasi sel [1, 2] = 20 unit (Biaya = 6) | Supply 1 habis
 Iterasi 6: Garis Baris 3 terpilih | Alokasi sel [3, 2] = 10 unit (Biaya = 7) | Selesai
 ```
-- **Matriks Alokasi SERDA**:
-  $$\begin{bmatrix} 20 & 20 & 0 & 0 \\ 0 & 0 & 10 & 50 \\ 0 & 10 & 40 & 0 \end{bmatrix} \implies \text{Total Cost} = \mathbf{920}$$
+
+**Matriks Alokasi SERDA (Total Biaya = 920):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 |
+| :---: | :---: | :---: | :---: | :---: |
+| **S1** | 20 | 20 | 0 | 0 |
+| **S2** | 0 | 0 | 10 | 50 |
+| **S3** | 0 | 10 | 40 | 0 |
 
 #### Perbandingan dengan VAM Standar (Hasil: 960 — Suboptimal +4.35%):
 Pada VAM standar, algoritma mengalokasikan suplai Baris 2 sebanyak 50 unit langsung ke Kolom 3 di sel $[2, 3]$ (biaya 6). Hal ini menyebabkan Kolom 4 kekurangan suplai dari Baris 2, sehingga 40 unit pada Kolom 4 **terdorong ke sel $[3, 4]$ dengan biaya 8**.
-- **Matriks Alokasi VAM**:
-  $$\begin{bmatrix} 20 & 20 & 0 & 0 \\ 0 & 0 & 50 & 10 \\ 0 & 10 & 0 & \mathbf{40} \end{bmatrix} \implies \text{Total Cost} = \mathbf{960}$$
+
+**Matriks Alokasi VAM Standar (Total Biaya = 960):**
+
+| Sumber \ Tujuan | D1 | D2 | D3 | D4 |
+| :---: | :---: | :---: | :---: | :---: |
+| **S1** | 20 | 20 | 0 | 0 |
+| **S2** | 0 | 0 | 50 | 10 |
+| **S3** | 0 | 10 | 0 | **40** |
+
 - **Penyebab**: SERDA pada iterasi pertama mendeteksi disparitas penalti kolom yang lebih kritis pada Kolom 4 melalui perhitungan $CR$, sehingga langsung mengamankan alokasi 50 unit pada sel $[2, 4]$ dengan biaya 7.
 
 ---
