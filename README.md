@@ -629,6 +629,21 @@ Tabel berikut menyajikan rekapitulasi performa 8 metode yang diuji terhadap selu
 | 7 | **THP** | 29 / 69 | 42.03% | 5.19% | 1.22% | 72.73% | 11.27% | 0.015 ms |
 | 8 | **FVAM** | 28 / 69 | 40.58% | 4.19% | 0.41% | 48.33% | 7.46% | 0.130 ms |
 
+### Perbandingan Runtime Setiap Metode
+
+Tabel berikut menyajikan peringkat efisiensi waktu eksekusi (*runtime*) dari masing-masing metode yang diuji pada seluruh 69 testcase:
+
+| Peringkat | Metode | Rata-rata Waktu (ms) | Total Waktu Eksekusi (69 TC) |
+|:---:|:---|---:|---:|
+| 1 | **THP** | 0.0145 ms | 1.00 ms |
+| 2 | **SERDA** | 0.1014 ms | 7.00 ms |
+| 3 | **FVAM** | 0.1304 ms | 9.00 ms |
+| 4 | **CSM** | 0.1594 ms | 11.00 ms |
+| 5 | **SAM** | 0.1739 ms | 12.00 ms |
+| 6 | **RBSM** | 0.2899 ms | 20.00 ms |
+| 7 | **VAM** | 0.4058 ms | 28.00 ms |
+| 8 | **IHW** | 0.6377 ms | 44.00 ms |
+
 ---
 
 ## 14. Tabel Perbandingan Hasil Lengkap: VAM vs SERDA vs Optimal (69 TC)
