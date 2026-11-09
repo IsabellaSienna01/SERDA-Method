@@ -1,8 +1,3 @@
-/*
- * THP.c - Two Highest Penalties Method
- * Converted from THP.py (IEEE ICTS 2021)
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -433,4 +428,3 @@ int main(int argc, char *argv[]) {
     return ret;
 }
 #endif
-
