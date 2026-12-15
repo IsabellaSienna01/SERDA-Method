@@ -264,6 +264,7 @@ void compute(){
 	minimumCell();
 
 	int satisfied = row, donaturRow, receiverRow, donationCol, CSDon, CSRec;
+	int iter_count = 0;
 	if(!updateStatus(&satisfied)) {
 		if(!benchmark_mode) printf("Soal Salah\n");
 		is_feasible = 0;
@@ -276,6 +277,7 @@ void compute(){
 			donaturRow = -1; receiverRow = -1;
 			findDonatur(&donaturRow, &receiverRow, &donationCol, &CSDon, &CSRec);	
 			if (donaturRow == -1 || receiverRow == -1) break;
+			iter_count++;
 			donate(&donaturRow, &receiverRow, &donationCol, CSDon, CSRec);
 			updateStatus(&satisfied);
 			check();
@@ -299,8 +301,8 @@ void compute(){
 	elapsed_ms = ((double)(end_time - start_time) / CLOCKS_PER_SEC) * 1000.0;
 
 	if (benchmark_mode) {
-		printf("METHOD:CSM,STATUS:%s,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f\n",
-		       is_feasible ? "SUCCESS" : "FAILED", final_tcc, is_feasible, elapsed_ms);
+		printf("METHOD:CSM,STATUS:%s,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+		       is_feasible ? "SUCCESS" : "FAILED", final_tcc, is_feasible, elapsed_ms, iter_count);
 	}
 }
 

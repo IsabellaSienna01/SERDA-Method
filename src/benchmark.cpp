@@ -1,14 +1,14 @@
 /*
  * benchmark.cpp - Automated Benchmarking System for Transportation Problem IBFS Methods
- * Evaluates 8 methods across 69 testcases:
- * 1. SERDA
- * 2. IHW
- * 3. CSM
- * 4. RBSM
- * 5. SAM
- * 6. VAM
- * 7. THP
- * 8. FVAM
+ * Evaluates 15 methods across configurable dataset directories (e.g., dataset69 & dataset96):
+ *  1. SERDA      9. BCE
+ *  2. IHW       10. JHM
+ *  3. CSM       11. LCM
+ *  4. RBSM      12. NWCM
+ *  5. SAM       13. RCWMCAM
+ *  6. VAM       14. SSM
+ *  7. THP       15. TOCM-TDM1
+ *  8. FVAM
  */
 
 #include <iostream>
@@ -34,12 +34,39 @@
 
 using namespace std;
 
-void ensure_directory(const string &dir) {
+bool directory_exists(const string &dir) {
 #ifdef _WIN32
-    CreateDirectoryA(dir.c_str(), NULL);
+    DWORD attrs = GetFileAttributesA(dir.c_str());
+    return (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY));
 #else
-    mkdir(dir.c_str(), 0755);
+    struct stat st;
+    return (stat(dir.c_str(), &st) == 0 && S_ISDIR(st.st_mode));
 #endif
+}
+
+void ensure_directory(const string &dir) {
+    string current;
+    for (size_t i = 0; i < dir.size(); i++) {
+        char ch = dir[i];
+        current += ch;
+        if ((ch == '/' || ch == '\\') && current.size() > 1) {
+            string sub = current.substr(0, current.size() - 1);
+            if (!sub.empty() && sub.back() != ':') {
+#ifdef _WIN32
+                CreateDirectoryA(sub.c_str(), NULL);
+#else
+                mkdir(sub.c_str(), 0755);
+#endif
+            }
+        }
+    }
+    if (!dir.empty()) {
+#ifdef _WIN32
+        CreateDirectoryA(dir.c_str(), NULL);
+#else
+        mkdir(dir.c_str(), 0755);
+#endif
+    }
 }
 
 struct MethodResult {
@@ -76,10 +103,10 @@ struct MethodStats {
     double avg_time_ms;
 };
 
-// Ground truth exact optimal values for all 69 testcases verified by exact LP Simplex
-map<string, double> load_exact_optimal_reference() {
+map<string, double> load_exact_optimal_reference(const string &dataset_dir) {
     map<string, double> opt;
     vector<string> candidates = {
+        dataset_dir + "/exact_optimal.json",
         "dataset/exact_optimal.json",
         "exact_optimal.json",
         "../dataset/exact_optimal.json"
@@ -144,9 +171,11 @@ vector<string> get_testcase_files(const string &dir_path) {
 }
 
 string get_basename(const string &path) {
-    size_t last_slash = path.find_last_of("/\\");
-    if (last_slash != string::npos) return path.substr(last_slash + 1);
-    return path;
+    string clean = path;
+    while (!clean.empty() && (clean.back() == '/' || clean.back() == '\\')) clean.pop_back();
+    size_t last_slash = clean.find_last_of("/\\");
+    if (last_slash != string::npos) return clean.substr(last_slash + 1);
+    return clean;
 }
 
 string resolve_executable(const string &executable) {
@@ -154,6 +183,8 @@ string resolve_executable(const string &executable) {
     if (f.is_open()) return executable;
     ifstream f_src("src/" + executable);
     if (f_src.is_open()) return "src/" + executable;
+    ifstream f_baru("src/baru/" + executable);
+    if (f_baru.is_open()) return "src/baru/" + executable;
     ifstream f_dot("./" + executable);
     if (f_dot.is_open()) return "./" + executable;
     ifstream f_up("../" + executable);
@@ -224,40 +255,23 @@ MethodResult run_method(const string &executable, const string &testcase_path, c
     return res;
 }
 
-int main(int argc, char *argv[]) {
-    cout << "=========================================================================\n";
-    cout << "  AUTOMATED BENCHMARKING SYSTEM: TRANSPORTATION PROBLEM (69 TESTCASES)  \n";
-    cout << "=========================================================================\n\n";
-
-    map<string, double> exact_opt_map = load_exact_optimal_reference();
-    string dataset_dir = "dataset";
+int run_benchmark_for_dataset(const string &dataset_dir, const string &results_dir,
+                              const vector<pair<string, string>> &methods) {
     vector<string> testcase_files = get_testcase_files(dataset_dir);
-    if (testcase_files.empty()) {
-        dataset_dir = "../dataset";
-        testcase_files = get_testcase_files(dataset_dir);
-    }
-
     if (testcase_files.empty()) {
         cerr << "Error: Tidak ditemukan file testcase di direktori " << dataset_dir << "/\n";
         return 1;
     }
 
-    string results_dir = (dataset_dir == "../dataset") ? "../results" : "results";
+    map<string, double> exact_opt_map = load_exact_optimal_reference(dataset_dir);
+    int total_tc = (int)testcase_files.size();
 
-    cout << "Total testcase ditemukan: " << testcase_files.size() << " file.\n";
-
-    vector<pair<string, string>> methods = {
-        {"SERDA", "SERDA.exe"},
-        {"IHW",   "IHW.exe"},
-        {"CSM",  "CSM.exe"},
-        {"RBSM",  "RBSM.exe"},
-        {"SAM",   "SAM.exe"},
-        {"VAM",   "VAM.exe"},
-        {"THP",   "THP.exe"},
-        {"FVAM",  "FVAM.exe"}
-    };
-
-    cout << "Metode yang diuji (8 metode):\n";
+    cout << "=========================================================================\n";
+    cout << "  AUTOMATED BENCHMARKING SYSTEM: TRANSPORTATION PROBLEM (" << total_tc << " TESTCASES)\n";
+    cout << "  Dataset : " << dataset_dir << " -> Results: " << results_dir << "\n";
+    cout << "=========================================================================\n\n";
+    cout << "Total testcase ditemukan: " << total_tc << " file.\n";
+    cout << "Metode yang diuji (" << methods.size() << " metode):\n";
     for (size_t i = 0; i < methods.size(); i++) {
         cout << "  " << (i + 1) << ". " << methods[i].first << " (" << methods[i].second << ")\n";
     }
@@ -272,7 +286,6 @@ int main(int argc, char *argv[]) {
         TestcaseRecord rec;
         rec.filename = bname;
 
-        // Read m, n and file reference cost
         ifstream in(tc_path);
         in >> rec.m >> rec.n;
         double dummy_val;
@@ -280,24 +293,23 @@ int main(int argc, char *argv[]) {
         for (int i = 0; i < rec.m; i++) in >> dummy_val;
         for (int j = 0; j < rec.n; j++) in >> dummy_val;
         double file_ref = 0.0;
-        in >> file_ref;
+        if (!(in >> file_ref)) file_ref = 0.0;
         in.close();
 
-        // Exact verified optimal
         if (exact_opt_map.find(bname) != exact_opt_map.end()) {
             rec.optimal_cost = exact_opt_map[bname];
         } else {
             rec.optimal_cost = file_ref;
         }
 
-        cout << "[" << setw(2) << (tc_idx + 1) << "/69] " << setw(14) << left << bname
+        cout << "[" << setw(2) << (tc_idx + 1) << "/" << total_tc << "] " << setw(15) << left << bname
              << " (" << rec.m << "x" << rec.n << ") Opt: " << setw(10) << fixed << setprecision(1) << rec.optimal_cost << " | ";
 
         for (auto &m : methods) {
             MethodResult res = run_method(m.second, tc_path, m.first, rec.optimal_cost);
             rec.results[m.first] = res;
             if (res.is_optimal) cout << m.first << "[*] ";
-            else if (res.feasible) cout << m.first << "[" << setprecision(1) << res.gap_percent << "%] ";
+            else if (res.feasible && res.status == "SUCCESS") cout << m.first << "[" << setprecision(1) << res.gap_percent << "%] ";
             else cout << m.first << "[FAIL] ";
         }
         cout << "\n";
@@ -312,7 +324,7 @@ int main(int argc, char *argv[]) {
     for (auto &m : methods) {
         MethodStats s;
         s.name = m.first;
-        s.total_runs = records.size();
+        s.total_runs = (int)records.size();
         s.successful_runs = 0;
         s.feasible_runs = 0;
         s.failed_runs = 0;
@@ -367,34 +379,32 @@ int main(int argc, char *argv[]) {
         stats[m.first] = s;
     }
 
-    // Print summary table
-    cout << setw(8)  << left  << "Method"
+    cout << setw(12) << left  << "Method"
          << setw(14) << right << "Optimal Hits"
-         << setw(16) << right << "Total TC"
+         << setw(12) << right << "Total TC"
          << setw(14) << right << "Accuracy(%)"
          << setw(14) << right << "Mean Gap(%)"
          << setw(14) << right << "Median Gap(%)"
          << setw(14) << right << "Max Gap(%)"
          << setw(14) << right << "Avg Time(ms)" << "\n";
-    cout << string(98, '-') << "\n";
+    cout << string(108, '-') << "\n";
 
     for (auto &m : methods) {
         MethodStats s = stats[m.first];
-        cout << setw(8)  << left  << s.name
+        cout << setw(12) << left  << s.name
              << setw(14) << right << (to_string(s.optimal_hits) + "/" + to_string(s.total_runs))
-             << setw(16) << right << s.total_runs
+             << setw(12) << right << s.total_runs
              << setw(14) << right << fixed << setprecision(2) << s.accuracy_percent
              << setw(14) << right << fixed << setprecision(2) << s.mean_gap
              << setw(14) << right << fixed << setprecision(2) << s.median_gap
              << setw(14) << right << fixed << setprecision(2) << s.max_gap
              << setw(14) << right << fixed << setprecision(4) << s.avg_time_ms << "\n";
     }
-    cout << string(98, '=') << "\n\n";
+    cout << string(108, '=') << "\n\n";
 
-    // Pastikan folder results/ tersedia
     ensure_directory(results_dir);
 
-    // Write results/benchmark_summary.csv
+    // Write benchmark_summary.csv
     ofstream sum_csv(results_dir + "/benchmark_summary.csv");
     sum_csv << "Method,Optimal_Hits,Total_Testcases,Accuracy_Percent,Mean_Gap_Percent,Median_Gap_Percent,Min_Gap_Percent,Max_Gap_Percent,Std_Dev_Gap_Percent,Avg_Time_Ms,Feasible_Runs,Failed_Runs\n";
     for (auto &m : methods) {
@@ -414,7 +424,7 @@ int main(int argc, char *argv[]) {
     }
     sum_csv.close();
 
-    // Write results/benchmark_details.csv
+    // Write benchmark_details.csv
     ofstream det_csv(results_dir + "/benchmark_details.csv");
     det_csv << "Testcase,Dimensions,Optimal_Cost";
     for (auto &m : methods) {
@@ -434,70 +444,77 @@ int main(int argc, char *argv[]) {
     }
     det_csv.close();
 
-    // Write results/benchmark_report.txt
+    // Write benchmark_report.txt
     ofstream rpt(results_dir + "/benchmark_report.txt");
-    rpt << "=========================================================================\n";
-    rpt << "         LAPORAN BENCHMARK METODE TRANSPORTATION PROBLEM (69 TC)         \n";
-    rpt << "=========================================================================\n\n";
-    rpt << "Metode yang dievaluasi:\n";
-    rpt << "1. SERDA (Dynamic Mean-Opportunity Vogel's Approximation Method)\n";
-    rpt << "2. IHW   (Inverse Harmonic Weight / RCWMCAM-TOCM)\n";
-    rpt << "3. CSM  (Cost-Supply Method v2)\n";
-    rpt << "4. RBSM  (Row-Based Substitution Method)\n";
-    rpt << "5. SAM   (Supply Average Method)\n";
-    rpt << "6. VAM   (Vogel's Approximation Method)\n";
-    rpt << "7. THP   (Two Highest Penalties Method)\n";
-    rpt << "8. FVAM  (Fractional Vogel's Approximation Method)\n\n";
+    rpt << "============================================================================================================\n";
+    rpt << "                 LAPORAN BENCHMARK METODE TRANSPORTATION PROBLEM (" << total_tc << " TC)\n";
+    rpt << "============================================================================================================\n\n";
+    rpt << "Metode yang dievaluasi (" << methods.size() << " metode):\n";
+    rpt << " 1. SERDA     (Dynamic Mean-Opportunity Vogel's Approximation Method)\n";
+    rpt << " 2. IHW       (Inverse Harmonic Weight / RCWMCAM-TOCM)\n";
+    rpt << " 3. CSM       (Cost-Supply Method v2)\n";
+    rpt << " 4. RBSM      (Row-Based Substitution Method)\n";
+    rpt << " 5. SAM       (Supply Average Method)\n";
+    rpt << " 6. VAM       (Vogel's Approximation Method)\n";
+    rpt << " 7. THP       (Two Highest Penalties Method)\n";
+    rpt << " 8. FVAM      (Fractional Vogel's Approximation Method)\n";
+    rpt << " 9. BCE       (Balanced Cost Elimination Method)\n";
+    rpt << "10. JHM       (Juman & Hoque Method)\n";
+    rpt << "11. LCM       (Least Cost Method)\n";
+    rpt << "12. NWCM      (North-West Corner Method)\n";
+    rpt << "13. RCWMCAM   (Row-Column Weighted Min-Cost Allocation Method)\n";
+    rpt << "14. SSM       (Supply Satisfaction Method)\n";
+    rpt << "15. TOCM-TDM1 (Total Opportunity Cost Matrix - TDM1)\n\n";
 
     rpt << "RINGKASAN HASIL BENCHMARK:\n";
-    rpt << string(98, '-') << "\n";
-    rpt << setw(8)  << left  << "Method"
+    rpt << string(108, '-') << "\n";
+    rpt << setw(12) << left  << "Method"
         << setw(14) << right << "Optimal Hits"
-        << setw(16) << right << "Total TC"
+        << setw(12) << right << "Total TC"
         << setw(14) << right << "Accuracy(%)"
         << setw(14) << right << "Mean Gap(%)"
         << setw(14) << right << "Median Gap(%)"
         << setw(14) << right << "Max Gap(%)"
         << setw(14) << right << "Avg Time(ms)" << "\n";
-    rpt << string(98, '-') << "\n";
+    rpt << string(108, '-') << "\n";
 
     for (auto &m : methods) {
         MethodStats s = stats[m.first];
-        rpt << setw(8)  << left  << s.name
+        rpt << setw(12) << left  << s.name
             << setw(14) << right << (to_string(s.optimal_hits) + "/" + to_string(s.total_runs))
-            << setw(16) << right << s.total_runs
+            << setw(12) << right << s.total_runs
             << setw(14) << right << fixed << setprecision(2) << s.accuracy_percent
             << setw(14) << right << fixed << setprecision(2) << s.mean_gap
             << setw(14) << right << fixed << setprecision(2) << s.median_gap
             << setw(14) << right << fixed << setprecision(2) << s.max_gap
             << setw(14) << right << fixed << setprecision(4) << s.avg_time_ms << "\n";
     }
-    rpt << string(98, '-') << "\n\n";
+    rpt << string(108, '-') << "\n\n";
 
     rpt << "DETAIL PER TESTCASE (Optimal vs Method Costs):\n";
-    rpt << setw(14) << left << "Testcase"
-        << setw(10) << right << "Opt_Cost"
-        << setw(10) << right << "SERDA"
-        << setw(10) << right << "IHW"
-        << setw(10) << right << "CSM"
-        << setw(10) << right << "RBSM"
-        << setw(10) << right << "SAM"
-        << setw(10) << right << "VAM"
-        << setw(10) << right << "THP"
-        << setw(10) << right << "FVAM" << "\n";
-    rpt << string(94, '-') << "\n";
+    rpt << setw(15) << left << "Testcase"
+        << setw(11) << right << "Opt_Cost";
+    for (auto &m : methods) {
+        rpt << setw(11) << right << m.first;
+    }
+    rpt << "\n" << string(15 + 11 * (1 + methods.size()), '-') << "\n";
 
     for (auto &rec : records) {
-        rpt << setw(14) << left << rec.filename
-            << setw(10) << right << fixed << setprecision(0) << rec.optimal_cost;
+        rpt << setw(15) << left << rec.filename
+            << setw(11) << right << fixed << setprecision(0) << rec.optimal_cost;
         for (auto &m : methods) {
             MethodResult r = rec.results[m.first];
-            string marker = r.is_optimal ? "*" : "";
-            rpt << setw(9) << right << fixed << setprecision(0) << r.cost << marker;
+            if (!r.feasible || r.status != "SUCCESS") {
+                rpt << setw(11) << right << "FAIL";
+            } else {
+                ostringstream oss;
+                oss << fixed << setprecision(0) << r.cost << (r.is_optimal ? "*" : "");
+                rpt << setw(11) << right << oss.str();
+            }
         }
         rpt << "\n";
     }
-    rpt << "\nCatatan: Tanda '*' menandakan bahwa metode berhasil mencapai biaya optimal.\n";
+    rpt << "\nCatatan: Tanda '*' menandakan bahwa metode berhasil mencapai biaya optimal; 'FAIL' menandakan infeasible/gagal.\n";
     rpt.close();
 
     cout << "Laporan berhasil dibuat di folder " << results_dir << "/:\n";
@@ -506,4 +523,50 @@ int main(int argc, char *argv[]) {
     cout << "  - " << results_dir << "/benchmark_report.txt\n\n";
 
     return 0;
+}
+
+int main(int argc, char *argv[]) {
+    vector<pair<string, string>> methods = {
+        {"SERDA",     "SERDA.exe"},
+        {"IHW",       "IHW.exe"},
+        {"CSM",       "CSM.exe"},
+        {"RBSM",      "RBSM.exe"},
+        {"SAM",       "SAM.exe"},
+        {"VAM",       "VAM.exe"},
+        {"THP",       "THP.exe"},
+        {"FVAM",      "FVAM.exe"},
+        {"BCE",       "BCE.exe"},
+        {"JHM",       "JHM.exe"},
+        {"LCM",       "LCM.exe"},
+        {"NWCM",      "NWCM.exe"},
+        {"RCWMCAM",   "RCWMCAM.exe"},
+        {"SSM",       "SSM.exe"},
+        {"TOCM-TDM1", "TOCM-TDM1.exe"}
+    };
+
+    if (argc >= 3) {
+        return run_benchmark_for_dataset(argv[1], argv[2], methods);
+    } else if (argc == 2) {
+        string d_dir = argv[1];
+        string r_dir = "results/" + get_basename(d_dir);
+        return run_benchmark_for_dataset(d_dir, r_dir, methods);
+    }
+
+    bool has69 = directory_exists("dataset/dataset69");
+    bool has96 = directory_exists("dataset/dataset96");
+
+    if (has69 || has96) {
+        int rc = 0;
+        if (has69) rc |= run_benchmark_for_dataset("dataset/dataset69", "results/dataset69", methods);
+        if (has96) rc |= run_benchmark_for_dataset("dataset/dataset96", "results/dataset96", methods);
+        return rc;
+    }
+
+    string dataset_dir = "dataset";
+    string results_dir = "results";
+    if (!directory_exists(dataset_dir) && directory_exists("../dataset")) {
+        dataset_dir = "../dataset";
+        results_dir = "../results";
+    }
+    return run_benchmark_for_dataset(dataset_dir, results_dir, methods);
 }

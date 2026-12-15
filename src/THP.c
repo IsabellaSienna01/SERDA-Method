@@ -27,6 +27,7 @@ typedef struct {
     double **alloc;
     double total_cost;
     int feasible;
+    int iterations;
     double elapsed_time_ms;
 } TPSolution;
 
@@ -312,6 +313,7 @@ TPSolution* solve_THP(TPProblem *prob, int verbose) {
     free(distinct_p);
     free(s);
     free(d);
+    sol->iterations = iteration;
 
     /* Total cost */
     sol->total_cost = 0.0;
@@ -418,8 +420,8 @@ int main(int argc, char *argv[]) {
     TPSolution *sol = solve_THP(prob, !benchmark_mode);
 
     if (benchmark_mode) {
-        printf("METHOD:THP,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f\n",
-               sol->total_cost, sol->feasible, sol->elapsed_time_ms);
+        printf("METHOD:THP,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+               sol->total_cost, sol->feasible, sol->elapsed_time_ms, sol->iterations);
     }
 
     int ret = sol->feasible ? 0 : 2;

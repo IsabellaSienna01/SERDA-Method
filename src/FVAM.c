@@ -35,6 +35,7 @@ typedef struct {
     int feasible;
     int num_basic;
     int is_degenerate;
+    int iterations;
     double elapsed_time_ms;
 } TPSolution;
 
@@ -319,6 +320,7 @@ TPSolution* solve_FVAM(TPProblem *prob, int verbose) {
     free(candidates);
     free(s);
     free(d);
+    sol->iterations = iteration;
 
     /* Total cost */
     sol->total_cost = 0.0;
@@ -434,8 +436,8 @@ int main(int argc, char *argv[]) {
     TPSolution *sol = solve_FVAM(prob, !benchmark_mode);
 
     if (benchmark_mode) {
-        printf("METHOD:FVAM,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f\n",
-               sol->total_cost, sol->feasible, sol->elapsed_time_ms);
+        printf("METHOD:FVAM,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+               sol->total_cost, sol->feasible, sol->elapsed_time_ms, sol->iterations);
     }
 
     int ret = sol->feasible ? 0 : 2;
