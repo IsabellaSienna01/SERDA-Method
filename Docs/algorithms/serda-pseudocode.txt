@@ -1,0 +1,43 @@
+function solve_SERDA(C, supply, demand):
+balance_problem(C, supply, demand)
+
+while supply_left > 0:
+// 1. Hitung Rata-rata Baris & Kolom Aktif
+    for each active row i:
+      row_mean[i] = mean(C[i][active_cols])
+    for each active col j:
+      col_mean[j] = mean(C[active_rows][j])
+
+    // 2. Transformasi CR & Penalti CR
+    for each active row i:
+      CR[i][*] = C[i][*] - row_mean[i] - col_mean[*]
+      P[i] = second_min(CR[i]) - min(CR[i])
+      min_cr_row[i] = min(CR[i])
+    for each active col j:
+      CR[*][j] = C[*][j] - row_mean[*] - col_mean[j]
+      Q[j] = second_min(CR[:][j]) - min(CR[:][j])
+      min_cr_col[j] = min(CR[:][j])
+
+    // 3. Seleksi Garis Terbaik (Tie-break 4 Tingkat)
+    line = select_best_line(
+             P, Q, min_cr, priority:
+             1. Max Penalty
+             2. Min CR terkecil
+             3. Baris sebelum kolom
+             4. Indeks terkecil
+           )
+
+    // 4. Seleksi Sel Terbaik (Tie-break 3 Tingkat)
+    sel = select_best_cell(
+            line, priority:
+            1. Min CR
+            2. Min Original Cost C[i][j]
+            3. Indeks terkecil
+          )
+
+    // 5. Alokasikan Unit
+    q = min(supply[sel.i], demand[sel.j])
+    alloc[sel.i][sel.j] += q
+    supply[sel.i] -= q
+    demand[sel.j] -= q
+    eliminate_zero_lines()

@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\tablecap{1}{Comparison of Rules between the SERDA Method and Vogel’s Approximation Method}
+\fontsize{8.5}{10.5}\selectfont
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{>{\centering\arraybackslash}p{.46\linewidth}>{\centering\arraybackslash}p{.46\linewidth}}
+\toprule
+\textbf{SERDA Method} & \textbf{Vogel’s Approximation Method} \\
+\midrule
+Computes the penalty of each row and column from the Cost Relative (CR) values. & Computes the penalty of each row and column from the original transportation costs. \\
+Row averages, column averages, and CR values are recalculated at every iteration over the active rows and columns. & No average values are used; only the penalties are recalculated at every iteration. \\
+If there is more than one largest penalty, select the row or column with the smallest minimum CR, then rows before columns, then the smallest index. & If there is more than one largest penalty, the first candidate found is selected without further consideration. \\
+In the selected row or column, allocate to the cell with the smallest CR value. & In the selected row or column, allocate to the cell with the smallest original transportation cost. \\
+If there is more than one cell with the smallest CR, select the one with the smallest original cost, then the smallest index. & If there is more than one cell with the smallest cost, the first cell found is selected. \\
+\bottomrule
+\end{tabular}
+\end{table}

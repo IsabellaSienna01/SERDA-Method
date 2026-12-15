@@ -1,0 +1,77 @@
+\section{Results and Discussion}
+
+The comparison results of all 15 Transportation Problem (TP) heuristics—consisting of VAM, SAM, CSM, RBSM, IHW, THP, FVAM, BCE, JHM, LCM, NWCM, RCWMCAM, SSM, TOCM-TDM1, and our proposed approach, the SERDA Method—are presented in this section. The evaluation uses 96 datasets from \texttt{dataset96} in the repository, as shown in Table 16. The collection spans 17 distinct matrix dimensions, ranging from small 2×3 and 3×3 problems to larger 10×15 and 12×12 matrices as well as highly asymmetric 2×94 configurations. Of the 96 instances, 85 are balanced transportation problems and 11 are unbalanced instances (FV14, FV17, FV18, FV23, FV24, FV30, FV33, MRM\_UTP2, N06, N18, and N28), which are automatically balanced prior to execution by introducing a dummy source or destination with zero transportation cost.
+
+\input{tables/table-16.tex}
+
+All datasets in \texttt{dataset96} and their exact optimal solutions verified via linear programming are available in the repository (\url{https://github.com/IsabellaSienna01/SERDA-Method}), and all 15 methods were implemented and benchmarked in C/C++. For instance, CIDI01 is the first dataset in Table 16; it consists of three supplies and three demands represented in a 3×3 matrix with an optimal solution of 380. Because 15 methods cannot fit legibly within a single portrait page width, the detailed comparison tables are divided into Part 1 (SERDA and Group A: VAM, SAM, CSM, RBSM, IHW, THP, FVAM) and Part 2 (SERDA alongside Group B: BCE, JHM, LCM, NWCM, RCWMCAM, SSM, TOCM-TDM1). The optimal solutions and IBFS results of every method are presented in Table 17. SERDA achieves the optimal solution across most datasets because Cost Relative (CR) normalization and the hierarchical tie-breaking rules jointly guide cell selection. In total, SERDA reaches the exact optimal solution in 87 out of 96 datasets. For example, on N35 (3×4), SERDA produces an IBFS of 280, matching the optimal solution, whereas VAM and THP yield 320.
+
+\input{tables/table-17.tex}
+
+\noindent{\footnotesize * Optimal Solution}\par
+
+The relationship between IBFS quality and overall optimization effort explains why higher IBFS accuracy matters in practice. Solving a TP to guaranteed optimality typically proceeds in two phases: finding an IBFS and then performing optimality improvement via the stepping-stone (SS) method or MODI. The IBFS phase is indispensable because SS requires a feasible starting basis, whereas the SS phase can be shortened or skipped altogether whenever the IBFS is already optimal. Since each SS iteration constructs closed loops for non-basic cells and evaluates net cost changes repeatedly until no further reduction exists, avoiding unnecessary SS iterations substantially lowers computational effort. Table 17 confirms that SERDA produces an IBFS equal to the exact optimal cost in 87 of 96 datasets, meaning no further SS improvement is needed in 90.62\% of all test cases.
+
+The optimal hit counts and Accuracy Percentage (AP) of all 15 methods on \texttt{dataset96}, computed via Equation 11, are summarized in Table 18. Across the 96 datasets, SERDA achieves 87 optimal solutions (90.62\%), followed by CSM with 67 (69.79\%), SAM with 66 (68.75\%), RBSM with 65 (67.71\%), SSM with 64 (66.67\%), BCE and TOCM-TDM1 with 62 each (64.58\%), JHM with 52 (54.17\%), VAM with 49 (51.04\%), FVAM with 44 (45.83\%), IHW with 43 (44.79\%), THP with 42 (43.75\%), RCWMCAM with 40 (41.67\%), LCM with 29 (30.21\%), and NWCM with 13 (13.54\%). SERDA therefore outperforms the second-best method (CSM) by 20.83 percentage points and standard VAM by 39.58 percentage points.
+
+\begin{equation*}AP = (N_{opt} / N_{total}) \times 100\%\tag{11}\end{equation*}
+
+\input{tables/table-18.tex}
+
+Figure 2 illustrates Table 18 visually. Accuracy rises from 13.5\% for NWCM and 51.0\% for classical VAM up to 90.6\% for SERDA, showing consistent superiority across diverse cost structures.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.82\linewidth,height=.45\textheight,keepaspectratio]{figures/image1.png}
+\figurecap{2}{Accuracy Percentage (\%) of Each Method on Dataset96}
+\end{figure}
+
+The Deviation Percentage (Dv) from the optimal solution, calculated using Equation 12, is presented for all 15 methods in Table 19. A value of 0.00 indicates that a method reached the exact optimal solution, whereas positive values quantify the relative percentage excess above optimality; negative values cannot occur because a feasible solution cannot improve upon the exact LP optimum. For example, on CIDI01, SERDA records a Dv of 0.00\%, while on N07 (optimal cost 1,160), SERDA achieves 1,165, corresponding to a Dv of 0.43\%.
+
+\begin{equation*}Dv = ((Z_{method} - Z_{opt}) / Z_{opt}) \times 100\%\tag{12}\end{equation*}
+
+\input{tables/table-19.tex}
+
+On average across all 96 datasets, SERDA records by far the lowest mean Dv at 0.15\%, compared with SSM (1.43\%), SAM (1.61\%), TOCM-TDM1 (1.70\%), CSM (2.17\%), BCE (2.23\%), RBSM (2.30\%), RCWMCAM (4.39\%), VAM (4.66\%), JHM (5.39\%), THP (5.56\%), FVAM (6.64\%), IHW (6.75\%), LCM (7.57\%), and NWCM (32.51\%). SERDA's worst-case deviation across the entire benchmark is only 4.62\%, occurring on MRM\_HDTP3.
+
+The Improvement Percentage (IP) of SERDA over each of the other 14 methods, defined by Equation 13, is reported in Table 20. A positive IP indicates that SERDA yields a strictly lower cost than the compared method, a negative IP indicates that the compared method produces a lower cost, and zero indicates a tie. For example, on CIDI01, VAM yields 520 while SERDA reaches the optimal cost of 380, giving an IP of 26.92\% over VAM. Conversely, on N26, VAM reaches 490 whereas SERDA yields 502, resulting in an IP of -2.45\%.
+
+\begin{equation*}IP = ((Z_{other} - Z_{SERDA}) / Z_{other}) \times 100\%\tag{13}\end{equation*}
+
+\input{tables/table-20.tex}
+
+Across all pairwise comparisons in Table 20, the vast majority of entries are positive or zero, with only rare negative values ranging from -0.09\% (on N03 against IHW and THP) to -2.90\% (on FV21 against THP, FVAM, and LCM). As summarized in Table 21, SERDA achieves substantially more positive than negative IPs against all 14 competing methods: 44 vs. 1 against VAM, 27 vs. 3 against SAM, 26 vs. 5 against CSM, 28 vs. 5 against RBSM, 51 vs. 4 against IHW, 51 vs. 3 against THP, 48 vs. 2 against FVAM, 33 vs. 4 against BCE, 43 vs. 3 against JHM, 64 vs. 1 against LCM, 83 vs. 0 against NWCM, 55 vs. 1 against RCWMCAM, 28 vs. 3 against SSM, and 31 vs. 2 against TOCM-TDM1.
+
+\input{tables/table-21.tex}
+
+Because SERDA reaches the optimal solution on 87 of 96 cases, only 9 datasets remain suboptimal for SERDA: FV13, FV21, MRM\_HDTP2, MRM\_HDTP3, N03, N05, N07, N26, and N32. Table 22 details SERDA's cost, deviation, and which of the other 14 methods achieved optimality on those 9 cases. In 5 of the 9 cases (N03, MRM\_HDTP2, N07, FV13, and N05), SERDA stays within 1.25\% of optimal; in 2 cases (N32 at 2.25\% and N26 at 2.45%), the gap remains under 2.5\%; and the two largest deviations occur on FV21 (2.90\%, 4×5) and MRM\_HDTP3 (4.62\%, 12×12). None of the 15 methods reaches the optimal cost on either of the 12×12 matrices (MRM\_HDTP2 and MRM\_HDTP3).
+
+\input{tables/table-22.tex}
+
+Frequency of the Number of the Optimal Cost Solutions (FNOCS) measures how consistently each method attains optimal solutions when grouped by matrix dimensions. Table 23 reports FNOCS across all 17 matrix sizes in \texttt{dataset96} for all 15 methods.
+
+\input{tables/table-23.tex}
+
+\noindent{\footnotesize Opt.: Number of datasets that reach the optimal solution. Bold marks the highest number of the row across all 15 methods (ties included).}\par
+
+SERDA attains the highest or tied-highest optimal count on 15 of the 17 matrix size categories and reaches 100\% optimality on 12 categories: 2×3 (1/1), 3×3 (28/28), 4×3 (1/1), 2×7 (1/1), 3×5 (3/3), 5×4 (1/1), 4×6 (3/3), 6×6 (1/1), 10×10 (1/1), 11×12 (1/1), 10×15 (1/1), and 2×94 (5/5). It also leads on 3×4 (28/30, 93.3\%), 4×4 (4/5, 80.0\%), and ties for first on 5×5 (3/4, 75.0\%, tied with SAM and TOCM-TDM1). Only on 4×5 matrices do CSM, BCE, and JHM slightly exceed SERDA (6/8 vs. 5/8), while no method reaches optimality on the two 12×12 problems.
+
+Finally, Table 24 compares the Number of Iterations (NI) executed by all 15 methods across the 96 datasets. Because the 15 methods fall into two distinct algorithmic families, their iteration counts reflect two different mechanisms: direct allocation methods (SERDA, VAM, IHW, THP, FVAM, LCM, NWCM, RCWMCAM, and TOCM-TDM1) perform one iteration per cell allocation step until supply and demand are exhausted, whereas two-phase excess-row redistribution methods (SAM, CSM, RBSM, BCE, JHM, and SSM) first assign demand to minimum-cost cells and then iterate only to resolve over-allocated (excess) rows—resulting in 0 redistribution iterations whenever the initial assignment is already feasible. Among the two-phase methods, total redistribution iterations range from 389 (CSM), 403 (SAM), 411 (SSM), and 439 (RBSM) up to 541 (BCE) and 549 (JHM). Among all nine direct allocation methods, TOCM-TDM1 (1,037), RCWMCAM (1,038), and SERDA (1,046) require the fewest total iterations, ahead of FVAM (1,052), THP (1,057), LCM (1,071), NWCM (1,071), VAM (1,083), and IHW (1,092). For example, on the asymmetric 2×94 problem R1, SERDA completes allocation in 87 iterations compared with 95 iterations for VAM.
+
+\input{tables/table-24.tex}
+
+As shown in Table 25, the total number of iterations across all 96 datasets is summarized in descending order for every benchmarked method: IHW (1,092), VAM (1,083), LCM (1,071), NWCM (1,071), THP (1,057), FVAM (1,052), SERDA (1,046), RCWMCAM (1,038), TOCM-TDM1 (1,037), JHM (549), BCE (541), RBSM (439), SSM (411), SAM (403), and CSM (389). Among all direct cell-allocation methods, SERDA ranks third lowest behind TOCM-TDM1 and RCWMCAM and saves 37 iterations compared with standard VAM (1,046 vs. 1,083) while attaining 90.62\% optimal accuracy. The pronounced drop between TOCM-TDM1 (1,037) and JHM (549) in Figure 3 directly separates direct allocation heuristics from two-phase excess-row redistribution heuristics.
+
+\input{tables/table-25.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth,height=.45\textheight,keepaspectratio]{figures/image3.png}
+\figurecap{3}{Total Number of Iterations of Each Method}
+\end{figure}
+
+To evaluate the total post-IBFS refinement effort needed for SERDA to reach guaranteed LP optimality on every instance in \texttt{dataset96}, the Stepping Stone (SS) optimization algorithm was implemented alongside SERDA in \texttt{src/stepping\_stone.c} (\texttt{stepping\_stone.exe}). The implementation completes degenerate bases to $m + n - 1$ cells, constructs closed loops via alternating row/column BFS, detects degenerate ($\theta = 0$) basis exchanges using Dantzig's most-negative opportunity-cost rule with Bland's anti-cycling safeguard, and verifies supply, demand, and cost feasibility after convergence. Table 26 reports both the total Stepping Stone pivots executed (\textbf{Total SS Iter.}) and strictly cost-improving pivots (\textbf{Improving SS Iter.}) across all 96 datasets. Out of 96 problems, 68 cases are already optimal at SERDA's IBFS with 0 Stepping Stone pivots (\texttt{Optimal at IBFS}), 19 already-optimal cases require 42 degenerate zero-flow verification pivots to certify basis optimality (\texttt{Optimal (Degen.)}), and the remaining 9 suboptimal cases (FV13, FV21, MRM\_HDTP2, MRM\_HDTP3, N03, N05, N07, N26, and N32) reach the exact LP optimum in only 16 cost-improving pivots (19 total pivots), yielding 96/96 exact optimal solutions in 61 total Stepping Stone pivots across the entire benchmark.
+
+\input{tables/table-26.tex}
+
+\noindent{\footnotesize Note: \textit{Total SS Iter.} counts all basis-exchange pivots performed by the Stepping Stone algorithm, including $\theta = 0$ degenerate verification pivots on already-optimal degenerate bases (\textit{Optimal (Degen.)}); \textit{Improving SS Iter.} counts only pivots that strictly reduce total transportation cost.}\par

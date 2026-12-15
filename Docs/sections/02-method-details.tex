@@ -1,0 +1,315 @@
+\section{Method Details}
+
+\input{tables/table-01.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth,height=.83\textheight,keepaspectratio]{figures/image2.png}
+\figurecap{1}{Flowchart of SERDA Method}
+\end{figure}
+
+The step-by-step of SERDA is shown as:
+
+\textbf{Step 1:} Construct a transportation problem (TP) matrix of size m × n, where m represents the number of sources and n represents the number of destinations. Input the transportation costs \(C_{ij}\), the supply of each source \(S_{i}\), and the demand of each destination \(D_{j}\).
+
+Ensure that the total supply equals the total demand. If the total supply exceeds the total demand, add a dummy column with zero transportation costs and a demand equal to the difference. If the total demand exceeds the total supply, add a dummy row with zero transportation costs and a supply equal to the difference. Adjust the matrix dimensions after balancing. Initialize all elements of the allocation matrix X to zero, the remaining supply as \(s_{i} = S_{i}\), and the remaining demand as \(d_{j} = D_{j}\).
+
+\textbf{Step 2:} Determine the sets of active rows \(I_{t}\) and active columns \(J_{t}\) at iteration t based on the remaining supply and demand. A row is active if it has remaining supply, while a column is active if it has remaining demand. If all supplies and demands have been fully satisfied, calculate the final transportation cost directly.
+
+\begin{equation*}I_{t}\  = \ \left\{ i\ :\ s_{i}\  > \ 0 \right\}\end{equation*}
+
+\begin{equation*}J_{t}\  = \ \left\{ j\ :\ d_{j}\  > \ 0 \right\}\end{equation*}
+
+Calculate the average transportation costs of each active row and column, as shown in Equations (2) and (3).
+
+\begin{equation*}{AVG}_{i}^{(t)}\  = \ \frac{\sum_{j\  \in \ J_{t}}^{}C_{ij}}{\left| J_{t} \right|}\tag{2}\end{equation*}
+
+\begin{equation*}{AVG}_{j}^{(t)}\  = \ \frac{\sum_{i\  \in \ I_{t}}^{}C_{ij}}{\left| I_{t} \right|}\tag{3}\end{equation*}
+
+where \(\left| I_{t} \right|\) denotes the number of active rows and \(\left| J_{t} \right|\) denotes the number of active columns at iteration t.
+
+\textbf{Step 3:} Calculate the Cost Relative (CR) of each active cell by subtracting the corresponding row and column average costs from its original transportation cost, as shown in Equation (4).
+
+\begin{equation*}{CR}_{ij}^{(t)}\  = \ C_{ij}\  - \ {AVG}_{i}^{(t)}\  - \ {AVG}_{j}^{(t)}\tag{4}\end{equation*}
+
+\textbf{Step 4 (iteration 1) / Step 3 (iterations 2–6):} Calculate the penalty of each active row and column as the difference between its second-smallest and smallest CR values, as shown in Equations (5) and (6).
+
+\begin{equation*}P_{S_{i}}^{(t)}\  = \ {CR}_{i(2)}^{(t)}\  - \ {CR}_{i(1)}^{(t)}\tag{5}\end{equation*}
+
+\begin{equation*}P_{D_{j}}^{(t)}\  = \ {CR}_{(2)j}^{(t)}\  - \ {CR}_{(1)j}^{(t)}\tag{6}\end{equation*}
+
+If a row or column contains only one active cell, set its penalty to zero.
+
+\textbf{Step 5 (iteration 1) / Step 4 (iterations 2–6):} Select the active row or column with the largest penalty. If multiple candidates exist, select the candidate with the smallest minimum CR value. If multiple candidates still remain, prioritize rows over columns. If candidates of the same type remain, select the one with the smallest index.
+
+Within the selected row or column, select the active cell with the smallest CR value. If multiple cells have the same minimum CR, select the cell with the smallest original transportation cost \(C_{ij}\). If multiple candidates still remain, select the smallest destination index for a selected row or the smallest source index for a selected column.
+
+\textbf{Step 6 (iteration 1) / Step 5 (iterations 2–6):} Allocate a quantity to the selected cell based on the minimum of the remaining supply and demand, as shown in Equation (7).
+
+\begin{equation*}q_{ij}\  = \ min\left( s_{i},\ d_{j} \right)\tag{7}\end{equation*}
+
+Update the allocation of the selected cell using Equation (8).
+
+\begin{equation*}X_{ij}\  \leftarrow \ X_{ij}\  + \ q_{ij}\tag{8}\end{equation*}
+
+The transportation cost incurred in iteration t is obtained from \(Z_{t} = q_{ij} \times C_{ij}\). The cumulative cost is obtained by summing the costs of all completed iterations.
+
+\textbf{Step 7 (iterations 1–4 and 6) / Step 6 (iteration 5):} Update the remaining supply and demand according to the allocated quantity. This step also includes checking whether another iteration is required.
+
+\begin{equation*}s_{i}\  \leftarrow \ s_{i}\  - \ q_{ij}\tag{9}\end{equation*}
+
+\begin{equation*}d_{j}\  \leftarrow \ d_{j}\  - \ q_{ij}\tag{10}\end{equation*}
+
+If the remaining supply of a row equals zero, deactivate that row. If the remaining demand of a column equals zero, deactivate that column. If both are exhausted simultaneously, deactivate both the row and column from subsequent calculations.
+
+If active rows and columns remain, return to Step 2 to recalculate the averages, CR values, and penalties using the updated active matrix. If all supplies and demands have been fully satisfied, terminate the iteration and calculate the final transportation cost.
+
+Once all supplies and demands have been fully satisfied, calculate the total transportation cost using the original transportation costs and the allocated quantities, as shown in Equation (1).
+
+\begin{equation*}Z\  = \ \sum_{i = 1}^{m}\sum_{j = 1}^{n}C_{ij}X_{ij}\end{equation*}
+
+Verify that the allocations satisfy all supply and demand constraints of the balanced matrix. Output the final allocation matrix X and the total transportation cost Z as the resulting IBFS of the SERDA Method.
+
+This example demonstrates the application of SERDA to solve a transportation problem (TP) using a 4 × 4 TP matrix by following the SERDA steps described previously.
+
+\subheading{Iteration 1:}
+
+Step 1: Construct a 4 × 4 transportation problem matrix representing four sources and four destinations. As shown in Table 2, the transportation costs from left to right in the first row are 6, 3, 1, and 4. In the second row, the costs are 7, 6, 2, and 1. In the third row, the costs are 10, 4, 5, and 9, while those in the fourth row are 7, 7, 7, and 3. The available supplies are 50, 55, 75, and 60 units, respectively, while the demands are 90, 65, 30, and 55 units, respectively.
+
+\input{tables/table-02.tex}
+
+Step 2: Calculate the average transportation costs of each active row and column. The resulting average costs are presented in Table 3.
+
+The average cost of each row is calculated as follows.
+
+\begin{equation*}AVG_{S1\ } = \frac{6\  + \ 3\  + \ 1\  + \ 4}{4}\  = 3.50\ \end{equation*}
+
+\begin{equation*}AVG_{S2\ } = \frac{7\  + \ 6\  + \ 2\  + \ 1\ }{4}\  = 4.00\ \end{equation*}
+
+\begin{equation*}AVG_{S3\ } = \frac{10\  + \ 4\  + \ 5\  + \ 9}{4}\  = 7.00\ \end{equation*}
+
+\begin{equation*}AVG_{S1\ } = \frac{7\  + \ 7\  + \ 7\  + \ 3}{4}\  = 6.00\ \end{equation*}
+
+The average cost of each column is calculated as follows.
+
+\begin{equation*}AVG_{D1\ } = \frac{6\  + \ 7\  + \ 10\  + \ 7}{4}\  = 7.50\ \end{equation*}
+
+\begin{equation*}AVG_{D2\ } = \frac{3\  + \ 6\  + \ 4\  + \ 7\ }{4}\  = 5.00\ \end{equation*}
+
+\begin{equation*}AVG_{D3\ } = \frac{1\  + \ 2 + \ 5\  + \ 7}{4}\  = 3.75\ \end{equation*}
+
+\begin{equation*}AVG_{D4\ } = \frac{4\  + \ 1\  + \ 9\  + \ 3}{4}\  = 4.25\ \end{equation*}
+
+\input{tables/table-03.tex}
+
+Step 3: Calculate the Cost Relative (CR) of each active cell by subtracting the corresponding row and column average costs from the original transportation cost. The resulting CR values are presented in Table 4.
+
+\begin{equation*}C{R_{ij}}^{(t)} = \ C_{ij}\  - \ AVG_{i}^{(t)}\  - \ \ AVG_{j}^{(t)}\ \end{equation*}
+
+For example, the CR value of cell \(X_{32}\), corresponding to Supply 3 and Demand 2, is calculated as follows.
+
+\begin{equation*}C{R_{32}}^{(1)} = \ 4\  - \ 7.00\  - \ \ 5.00\  = \  - 8.00\ \end{equation*}
+
+\input{tables/table-04.tex}
+
+Step 4: Calculate the penalty of each row and column as the difference between its second-smallest and smallest CR values. The resulting row and column penalties and the corresponding cost values are presented in Table 5.
+
+\begin{equation*}{P_{Si}}^{(t)}\  = \ CR_{i}(2)^{(t)}\  - \ CR_{i}(1)^{(t)\ }\ \quad{P_{Dj}}^{(t)}\  = \ CR_{j}(2)^{(t)}\  - \ CR_{j}(1)^{(t)\ }\ \end{equation*}
+
+The penalty of each row is calculated as follows.
+
+\begin{equation*}{P_{S1}}^{(1)}\  = \ ( - 5.50)\  - \ ( - 6.25)\  = \ 0.75\ \end{equation*}
+
+\begin{equation*}{P_{S2}}^{(1)}\  = \ ( - 5.75)\  - \ ( - 7.25)\  = \ 1.50\ \end{equation*}
+
+\begin{equation*}{P_{S3}}^{(1)}\  = \ ( - 5.75)\  - \ ( - 8.00)\  = \ 2.25\ \end{equation*}
+
+\begin{equation*}{P_{S4}}^{(1)}\  = \ ( - 6.50)\  - \ ( - 7.25)\  = \ 0.75\ \end{equation*}
+
+The penalty of each column is calculated as follows.
+
+\begin{equation*}{P_{D1}}^{(1)}\  = \ ( - 5.00)\  - \ ( - 6.50)\  = \ 1.50\ \end{equation*}
+
+\begin{equation*}{P_{D2}}^{(1)}\  = \ ( - 5.50)\  - \ ( - 8.00)\  = \ 2.50\ \end{equation*}
+
+\begin{equation*}{P_{D3}}^{(1)}\  = \ ( - 5.75)\  - \ ( - 6.25)\  = \ 0.50\ \end{equation*}
+
+\begin{equation*}{P_{D4}}^{(1)}\  = \ ( - 7.25)\  - \ ( - 7.25)\  = \ 0.00\ \end{equation*}
+
+\input{tables/table-05.tex}
+
+Step 5: Select the row or column with the highest penalty. As shown in Table 5, column D2 has the highest penalty of \textbf{2.50}. Within this column, cell \(X_{32}\) has the smallest CR value of \textbf{\textminus{}8.00}. Therefore, cell \(X_{32}\) is selected for allocation in the first iteration.
+
+Step 6: Allocate a quantity to the selected cell based on the minimum of the available supply and the corresponding demand.
+
+\begin{equation*}q_{32}\  = \ min\left( S_{3}\ ,\ D_{2} \right)\  = \ min(75,\ 65)\  = \ 65\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{1}\  = \ q_{32} \times C_{32\ } = \ 65\  \times 4\  = 260\ \end{equation*}
+
+Step 7: Update the supply of S3 and the demand of D2. Since the demand of D2 has been fully satisfied, column D2 is excluded from subsequent calculations. Row S3 remains active with a remaining supply of 10 units.
+
+\begin{equation*}S_{3} = \ 75\  - \ 65\  = \ 10\quad D_{2} = \ 65\  - \ 65\  = \ 0\end{equation*}
+
+Return to Step 2 to perform the calculations using the updated active matrix.
+
+\subheading{Iteration 2:}
+
+Step 2: After the demand of D2 has been fully satisfied, the active matrix consists of four sources and three destinations, namely D1, D3, and D4. Recalculate the average cost of each row and column using the remaining active cells.
+
+\input{tables/table-06.tex}
+
+Step 3: Recalculate the CR values and penalties using the average costs obtained in Step 2 and presented in Table 6. The resulting CR values and penalties are presented in Table 7.
+
+\input{tables/table-07.tex}
+
+Step 4: As shown in Table 7, row S2 has the highest penalty of \textbf{1.50}. The cell with the smallest CR value in this row is \(X_{24}\), with a CR value of \textbf{\textminus{}6.58}. Therefore, cell \(X_{24}\) is selected for allocation in the second iteration.
+
+Step 5: Allocate a quantity to cell \(X_{24}\).
+
+\begin{equation*}q_{24}\  = \ min\left( S_{2}\ ,\ D_{4} \right)\  = \ min(55,\ 55)\  = \ 55\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{2}\  = \ q_{24} \times C_{24\ } = \ 55\  \times 1\  = 55\ \end{equation*}
+
+Step 7: Update the supply of S2 and the demand of D4. Both the supply of S2 and the demand of D4 are fully satisfied simultaneously. Therefore, row S2 and column D4 are excluded from subsequent calculations.
+
+\begin{equation*}S_{2} = \ 55\  - \ 55\  = \ 0\quad D_{4} = \ 55\  - \ 55\  = \ 0\end{equation*}
+
+The cumulative transportation cost is:
+
+\begin{equation*}Z_{kum}\  = \ 260 + \ 55 = \ 315\end{equation*}
+
+Return to Step 2 to perform the calculations using the updated active matrix.
+
+\subheading{Iteration 3:}
+
+Step 2: After row S2 and column D4 have been excluded, the active matrix consists of three sources, namely S1, S3, and S4, and two destinations, namely D1 and D3. Recalculate the average costs of each active row and column, as shown in Table 8.
+
+\input{tables/table-08.tex}
+
+Step 3: Recalculate the CR values and penalties using the average costs obtained in Step 2 and presented in Table 8. The resulting CR values and penalties are presented in Table 9.
+
+\input{tables/table-09.tex}
+
+Step 4: As shown in Table 9, row S4 has the highest penalty of \textbf{3.33}. Cell \(X_{41}\) has the smallest CR value in this row, namely \textbf{\textminus{}7.67}. Therefore, cell \(X_{41}\) is selected for allocation in the third iteration.
+
+Step 5: Allocate a quantity to cell \(X_{41}\).
+
+\begin{equation*}q_{41}\  = \ min\left( S_{4}\ ,\ D_{1} \right)\  = \ min(60,\ 90)\  = \ 60\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{3}\  = \ q_{41} \times C_{41\ } = \ 60\  \times 7\  = 420\ \end{equation*}
+
+Step 7: Update the supply of S4 and the demand of D1. Since the supply of S4 has been exhausted, row S4 is excluded from subsequent calculations. Column D1 remains active with a remaining demand of 30 units.
+
+\begin{equation*}S_{4} = \ 60\  - \ 60\  = \ 0\quad D_{1} = \ 90\  - \ 60\  = \ 30\end{equation*}
+
+The cumulative transportation cost is:
+
+\begin{equation*}Z_{kum}\  = \ 260 + \ 55 + \ 420 = \ 735\end{equation*}
+
+Return to Step 2 to perform the calculations using the updated active matrix.
+
+\subheading{Iteration 4:}
+
+Step 2: After row S4 has been excluded, the active matrix is reduced to a 2 × 2 matrix consisting of sources S1 and S3 and destinations D1 and D3. Recalculate the average costs of each active row and column, as shown in Table 10.
+
+\input{tables/table-10.tex}
+
+Step 3: Recalculate the CR values and penalties using the average costs obtained in Step 2 and presented in Table 10. The resulting CR values and penalties are presented in Table 11.
+
+\input{tables/table-11.tex}
+
+Step 4: As shown in Table 11, all active rows and columns have the same penalty of 0.00. Therefore, the row or column is selected according to the tie-breaking rules of the SERDA method.
+
+Since all candidates have identical penalties and minimum CR values, the row-before-column priority rule is applied. Thus, rows S1 and S3 remain as candidates. However, the two rows still have identical penalties. Row S1 is therefore selected according to the smallest-index rule.
+
+Within row S1, cells \(X_{11}\) and \(X_{13}\) have identical CR values of \textminus{}5.50. Therefore, cell selection proceeds by comparing their original transportation costs.
+
+\begin{equation*}C_{11} = 6\quad C_{13} = 1\end{equation*}
+
+Since cell \(X_{13}\) has the lower original transportation cost, it is selected for allocation in the fourth iteration.
+
+Step 5: Allocate a quantity to cell \(X_{13}\).
+
+\begin{equation*}q_{13}\  = \ min\left( S_{1}\ ,\ D_{3} \right)\  = \ min(50,\ 30)\  = \ 30\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{4}\  = \ q_{13} \times C_{13\ } = \ 30\  \times 1\  = 30\ \end{equation*}
+
+Step 7: Update the supply of S1 and the demand of D3. Since the demand of D3 has been fully satisfied, column D3 is excluded from subsequent calculations. Row S1 remains active with a remaining supply of 20 units.
+
+\begin{equation*}S_{1} = \ 50\  - \ 30\  = \ 20\quad D_{3} = \ 30\  - \ 30\  = \ 0\end{equation*}
+
+The cumulative transportation cost is:
+
+\begin{equation*}Z_{kum}\  = \ 260 + \ 55 + \ 420 + \ 30 = \ 765\end{equation*}
+
+Return to Step 2 to perform the calculations using the updated active matrix.
+
+\subheading{Iteration 5:}
+
+Step 2: After column D3 has been excluded, the active matrix consists of two sources, namely S1 and S3, and one destination, namely D1. Recalculate the average costs of each active row and column, as shown in Table 12.
+
+\input{tables/table-12.tex}
+
+Step 3: Recalculate the CR values and penalties using the average costs obtained in Step 2 and presented in Table 12. Since each active row contains only one active cell, the row penalties equal 0.00, whereas the penalty of column D1 is the difference between the two CR values in that column. The resulting CR values and penalties are presented in Table 13.
+
+\input{tables/table-13.tex}
+
+Step 4: As shown in Table 13, all active rows and columns have the same penalty of 0.00. Therefore, the row or column is selected according to the tie-breaking rules of the SERDA method. Since all candidates have identical penalties and minimum CR values, the row-before-column priority rule is applied, leaving rows S1 and S3 as candidates. Row S1 is then selected according to the smallest-index rule. Within row S1, cell \(X_{11}\) is the only active cell with a CR value of -\textbf{8.00}. Therefore, cell \(X_{11}\) is selected for allocation in the fifth iteration.
+
+Step 5: Allocate a quantity to cell \(X_{11}\).
+
+\begin{equation*}q_{11}\  = \ min\left( S_{1}\ ,\ D_{1} \right)\  = \ min(20,\ 30)\  = \ 20\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{5}\  = \ q_{11} \times C_{11\ } = \ 20 \times 6\  = 120\end{equation*}
+
+Step 6: Update the supply of S1 and the demand of D1. Since the supply of S1 has been exhausted, row S1 is excluded from subsequent calculations. Column D1 remains active with a remaining demand of 10 units.
+
+\begin{equation*}S_{1} = \ 20 - \ 20 = \ 0\quad D_{1} = \ 30 - \ 20\  = \ 10\end{equation*}
+
+The cumulative transportation cost is:
+
+\begin{equation*}Z_{kum}\  = \ 260 + \ 55 + \ 420\  + \ 30\  + \ 120 = \ 885\end{equation*}
+
+Return to Step 2 to perform the calculations using the updated active matrix.
+
+\subheading{Iteration 6:}
+
+Step 2: After row S1 has been excluded, the active matrix consists of a single remaining cell, namely \(X_{31}\), located in row S3 and column D1. Recalculate the average costs of the active row and column, as shown in Table 14.
+
+\input{tables/table-14.tex}
+
+Step 3: Recalculate the CR values and penalties using the average costs obtained in Step 2 and presented in Table 14. Since only one active cell remains, both the row S3 penalty and column D1 penalty equal 0.00. The resulting CR value and penalties are presented in Table 15.
+
+\input{tables/table-15.tex}
+
+Step 4: As shown in Table 15, only one active cell remains, namely cell \(X_{31}\) with a CR value of \textbf{-10,00}. Therefore, cell \(X_{31}\) is selected for the final allocation in the sixth iteration.
+
+Step 5: Allocate the remaining quantity to cell \(X_{31}\).
+
+\begin{equation*}q_{31}\  = \ min\left( S_{3}\ ,\ D_{1} \right)\  = \ min(10,\ 10)\  = \ 10\end{equation*}
+
+The transportation cost incurred by this allocation is:
+
+\begin{equation*}Z_{6}\  = \ q_{31} \times C_{31\ } = \ 10 \times 10 = 100\end{equation*}
+
+Step 7: Update the supply of S3 and the demand of D1.
+
+\begin{equation*}S_{3} = \ 10\  - \ 10\  = \ 0\quad D_{1} = \ 10\  - \ 10\  = \ 0\end{equation*}
+
+All available supplies and destination demands have been completely satisfied, terminating the SERDA algorithm. The total transportation cost obtained is:
+
+\begin{equation*}Z_{total}\  = \ 260 + \ 55 + \ 420 + 30\  + \ 120\  + \ 100\  = \ 985\end{equation*}
+
+\subheading{Pseudocode SERDA Method}
+
+\VerbatimInput[fontsize=\small,tabsize=4]{algorithms/serda-pseudocode.txt}

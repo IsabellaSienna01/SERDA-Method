@@ -1,0 +1,42 @@
+% Compile with XeLaTeX on Overleaf.
+\usepackage[a4paper,left=59.5bp,right=55.5bp,top=60bp,bottom=55bp,headheight=12pt,headsep=10pt,footskip=30pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\IfFontExistsTF{TeX Gyre Termes Math}{\setmathfont{TeX Gyre Termes Math}}{\setmathfont{latinmodern-math.otf}}
+\usepackage{graphicx,booktabs,longtable,array,caption,float,xcolor,fancyhdr,titlesec,fancyvrb,needspace,indentfirst}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\definecolor{ESJnavy}{HTML}{002060}
+\setlength{\parindent}{12pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.06}
+\raggedbottom
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\setlength{\textfloatsep}{9pt}
+\setlength{\intextsep}{6pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\titleformat{\section}{\color{ESJnavy}\normalfont\bfseries\fontsize{12}{14}\selectfont}{\thesection-}{.4em}{}
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+\newcommand{\subheading}[1]{\par\needspace{3\baselineskip}\noindent\textbf{#1}\par\nopagebreak[4]}
+\newcommand{\tablecaptiontext}[2]{{\bfseries\color{ESJnavy}Table #1.}\space\textbf{#2}}
+\newcommand{\tablecap}[2]{\par{\centering\fontsize{9}{11}\selectfont\tablecaptiontext{#1}{#2}\par}\vspace{4pt}}
+\newcommand{\figurecap}[2]{\par\vspace{4pt}{\centering\fontsize{9}{11}\selectfont\textbf{\textcolor{ESJnavy}{Figure #1.} #2}\par}}
+\captionsetup{font={small,bf},justification=centering,singlelinecheck=false}
+\newcommand{\optimal}[1]{#1*}
+\providecommand{\textminus}{\ensuremath{-}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\sffamily\fontsize{8}{9}\selectfont SERDA Method | Manuscript draft}
+\fancyfoot[R]{\fontsize{10}{12}\selectfont Page | \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\fontsize{10}{12}\selectfont Page | \thepage}\renewcommand{\headrulewidth}{0pt}}
+% First-page title and authors are configured in main.tex. Other front matter is omitted.

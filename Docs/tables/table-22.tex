@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\tablecap{22}{Datasets Where SERDA Does Not Reach the Optimal Solution (Dataset96)}
+\fontsize{8.2}{10.2}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{ccccc>{\raggedright\arraybackslash}p{.33\linewidth}}
+\toprule
+\textbf{Case} & \textbf{Size} & \textbf{SERDA Cost} & \textbf{Optimal} & \textbf{Deviation} & \textbf{Methods reaching an optimal solution} \\
+\midrule
+FV13 & 3×4 & 571 & 568 & 0.53\% & SAM, CSM, RBSM, IHW, THP \\
+FV21 & 4×5 & 2,130 & 2,070 & 2.90\% & THP, FVAM, LCM \\
+MRM\_HDTP2 & 12×12 & 2,670 & 2,660 & 0.38\% & None (all methods fail) \\
+MRM\_HDTP3 & 12×12 & 2,720 & 2,600 & 4.62\% & None (all methods fail) \\
+N03 & 5×5 & 1,103 & 1,102 & 0.09\% & IHW, THP \\
+N05 & 4×4 & 415 & 410 & 1.22\% & IHW, BCE \\
+N07 & 3×4 & 1,165 & 1,160 & 0.43\% & CSM, RBSM, TOCM-TDM1 \\
+N26 & 4×5 & 502 & 490 & 2.45\% & VAM, SAM, BCE, JHM, SSM \\
+N32 & 4×5 & 1,820 & 1,780 & 2.25\% & CSM, RBSM, BCE, JHM, RCWMCAM, TOCM-TDM1 \\
+\bottomrule
+\end{tabular}
+\end{table}
