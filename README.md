@@ -10,9 +10,9 @@
   | Nasyita Larasati Ertyananda | 5025241201 |
   | Rahma Sakinah | 5025241222 |
 
-Repository ini berisi implementasi dari beberapa metode penyelesaian **Transportation Problem (TP)** dalam menentukan **Initial Basic Feasible Solution (IBFS)**, serta sistem pengujian otomatis (*automated benchmarking*) untuk mengevaluasi kinerja setiap metode. 
+Repository ini berisi implementasi berbagai metode penyelesaian **Transportation Problem (TP)** untuk menentukan **Initial Basic Feasible Solution (IBFS)**, lengkap dengan tahap penyempurnaan optimalitas menggunakan **Stepping Stone** (`src/stepping_stone.c`) serta sistem *automated benchmarking*.
 
-Fokus utama repository ini adalah membandingkan metode **VAM Standar (Vogel's Approximation Method)** dengan pengembangannya, yaitu **SERDA Method (Dynamic Mean-Opportunity Vogel's Approximation Method / DMO-VAM)**. Selain kedua metode tersebut, pengujian juga melibatkan 6 metode IBFS lainnya. Seluruh metode dievaluasi menggunakan **69 testcase standar** dengan membandingkan hasilnya terhadap solusi optimal eksak yang telah diverifikasi secara independen.
+Fokus utama repository ini adalah membandingkan metode **VAM Standar (Vogel's Approximation Method)** dengan pengembangannya, yaitu **SERDA Method (Dynamic Mean-Opportunity Vogel's Approximation Method / DMO-VAM)**. Selain kedua metode tersebut, pengujian turut melibatkan **13 metode IBFS pembanding lainnya** (total **15 metode IBFS**). Seluruh metode dievaluasi menggunakan **96 testcase standar (`dataset/dataset96`)** terhadap solusi optimal eksak (`dataset/dataset96/exact_optimal.json`) yang telah diverifikasi secara independen.
 
 ---
 
@@ -23,11 +23,11 @@ Fokus utama repository ini adalah membandingkan metode **VAM Standar (Vogel's Ap
   - [3. Perbandingan Pseudocode VAM Standar dan SERDA Method](#3-perbandingan-pseudocode-vam-standar-dan-serda-method)
   - [4. Implementasi Kode Inti `(src/SERDA.c)`](#4-implementasi-kode-inti-srcserdac)
   - [5. Tracing Eksekusi Program Step-by-Step](#5-tracing-eksekusi-program-step-by-step)
-    - [5.1 Tracing Kasus Standar: `G1_N01.txt`](#51-tracing-kasus-standar-g1_n01txt)
-    - [5.2 Tracing Kasus Perangkap Biaya VAM: `G3_N35.txt`](#52-tracing-kasus-perangkap-biaya-vam-g3_n35txt)
-    - [5.3 Tracing Kasus Penalti Kolom Dini: `G2_N14.txt`](#53-tracing-kasus-penalti-kolom-dini-g2_n14txt)
+    - [5.1 Tracing Kasus Standar: `N01.txt`](#51-tracing-kasus-standar-n01txt)
+    - [5.2 Tracing Kasus Perangkap Biaya VAM: `N35.txt`](#52-tracing-kasus-perangkap-biaya-vam-n35txt)
+    - [5.3 Tracing Kasus Penalti Kolom Dini: `N14.txt`](#53-tracing-kasus-penalti-kolom-dini-n14txt)
 - [Panduan Teknis Penggunaan Repositori](#panduan-teknis-penggunaan-repositori)
-  - [6. Ringkasan 8 Metode yang Dibandingkan](#6-ringkasan-8-metode-yang-dibandingkan)
+  - [6. Ringkasan 15 Metode yang Dibandingkan](#6-ringkasan-15-metode-yang-dibandingkan)
   - [7. Struktur Direktori](#7-struktur-direktori)
   - [8. Prasyarat Sistem & Kompilasi (`make all`, `make clean`)](#8-prasyarat-sistem--kompilasi)
   - [9. Menjalankan Automated Benchmark](#9-menjalankan-automated-benchmark)
@@ -35,10 +35,9 @@ Fokus utama repository ini adalah membandingkan metode **VAM Standar (Vogel's Ap
   - [11. Format Input & Output](#11-format-input--output)
   - [12. Formula dan Metrik Evaluasi](#12-formula-dan-metrik-evaluasi)
 - [Hasil Pengujian & Analisis Komparasi](#hasil-pengujian--analisis-komparasi)
-  - [13. Ringkasan Hasil Benchmark (69 Testcase)](#13-ringkasan-hasil-benchmark-69-testcase)
-  - [14. Tabel Perbandingan Lengkap: VAM vs SERDA vs Optimal (69 TC)](#14-tabel-perbandingan-lengkap-vam-vs-serda-vs-optimal-69-tc)
+  - [13. Ringkasan Hasil Benchmark (96 Testcase)](#13-ringkasan-hasil-benchmark-96-testcase)
+  - [14. Tabel Perbandingan Hasil Lengkap: VAM vs SERDA vs Optimal (96 TC)](#14-tabel-perbandingan-hasil-lengkap-vam-vs-serda-vs-optimal-96-tc)
   - [15. Kesimpulan Komparasi VAM vs SERDA](#15-kesimpulan-komparasi-vam-vs-serda)
-
 ---
 
 # Perbandingan Algoritma VAM Standar vs SERDA Method
@@ -326,7 +325,7 @@ if (chosen_line.is_row) {
 
 Bagian ini menyajikan perbandingan eksekusi langkah demi langkah pada tiga kasus uji, memperlihatkan mekanisme alokasi SERDA dan perbandingannya terhadap VAM standar.
 
-### 5.1 Tracing Kasus Standar: `G1_N01.txt`
+### 5.1 Tracing Kasus Standar: `N01.txt`
 - **Dimensi**: $3 \text{ sumber} \times 3 \text{ tujuan}$
 - **Biaya Optimal Eksak**: **5600**
 - **Hasil**: VAM = 5600, SERDA = 5600 (Keduanya mencapai solusi optimal).
@@ -367,7 +366,7 @@ Total Transportation Cost SERDA = 5600.00 (Optimal)
 
 ---
 
-### 5.2 Tracing Kasus Perangkap Biaya VAM: `G3_N35.txt`
+### 5.2 Tracing Kasus Perangkap Biaya VAM: `N35.txt`
 Kasus ini menunjukkan situasi di mana VAM standar menghasilkan solusi suboptimal akibat alokasi pada sel berbiaya mahal di iterasi akhir.
 
 **Tabel Matriks Biaya dan Kapasitas ($C_{ij}$):**
@@ -414,7 +413,7 @@ Pada VAM standar, iterasi ke-2 menghabiskan seluruh sisa permintaan Kolom 1 pada
 
 ---
 
-### 5.3 Tracing Kasus Penalti Kolom Dini: `G2_N14.txt`
+### 5.3 Tracing Kasus Penalti Kolom Dini: `N14.txt`
 Kasus ini menunjukkan efektivitas penalti relatif SERDA dalam mengamankan alokasi kolom sebelum kapasitas suplai terpakai habis pada baris lain.
 
 **Tabel Matriks Biaya dan Kapasitas ($C_{ij}$):**
@@ -460,12 +459,11 @@ Pada VAM standar, algoritma mengalokasikan suplai Baris 2 sebanyak 50 unit langs
 - **Penyebab**: SERDA pada iterasi pertama mendeteksi disparitas penalti kolom yang lebih kritis pada Kolom 4 melalui perhitungan $CR$, sehingga langsung mengamankan alokasi 50 unit pada sel $[2, 4]$ dengan biaya 7.
 
 ---
-
 # Panduan Teknis Penggunaan Repositori
 
-## 6. Ringkasan 8 Metode yang Dibandingkan
+## 6. Ringkasan 15 Metode yang Dibandingkan
 
-Repositori ini mengintegrasikan 8 algoritma pembentuk IBFS:
+Repositori ini mengintegrasikan 15 algoritma pembentuk IBFS:
 
 1. **SERDA (`src/SERDA.c`)**: *Dynamic Mean-Opportunity Vogel's Approximation Method*. Menggunakan matriks deviasi rata-rata dinamis $CR_{ij} = C_{ij} - AVG_i - AVG_j$ dengan *tie-breaking* deterministik 4 tingkat.
 2. **SAM (`src/SAM.c`)**: *Supply Average Method*. Pendekatan dua tahap dengan pembobotan suplai $\times$ rata-rata baris pada alokasi awal kolom, dilanjutkan redistribusi sel donatur pada baris surplus (*Excess Rows*).
@@ -475,6 +473,15 @@ Repositori ini mengintegrasikan 8 algoritma pembentuk IBFS:
 6. **VAM (`src/VAM.c`)**: *Vogel's Approximation Method* standar dengan penalti selisih dua biaya terendah ($c_{(2)} - c_{(1)}$).
 7. **THP (`src/THP.c`)**: *Two Highest Penalties Method*. Menggunakan rentang $(\max - \min)$ dan mengevaluasi kandidat dari dua level penalti tertinggi berdasarkan nilai $CA = \text{cost} \times \text{alokasi}$.
 8. **FVAM (`src/FVAM.c`)**: *Fractional Vogel's Approximation Method*. Menggunakan rasio pembagian biaya $m(2)/m(1)$ dengan penanganan khusus pada biaya nol.
+9. **BCE (`src/baru/BCE.c`)**: *Balanced Cost Elimination Method*.
+10. **JHM (`src/baru/JHM.c`)**: *Juman & Hoque Method*.
+11. **LCM (`src/baru/LCM.cpp`)**: *Least Cost Method*.
+12. **NWCM (`src/baru/NWCM.cpp`)**: *North-West Corner Method*.
+13. **RCWMCAM (`src/baru/RCWMCAM.c`)**: *Row-Column Weighted Min-Cost Allocation Method*.
+14. **SSM (`src/baru/SSM.c`)**: *Supply Satisfaction Method*.
+15. **TOCM-TDM1 (`src/baru/TOCM-TDM1.c`)**: *Total Opportunity Cost Matrix – TDM1*.
+
+Selain ke-15 metode IBFS di atas, repositori ini juga menyediakan implementasi **Stepping Stone (`src/stepping_stone.c`)** untuk menguji jumlah iterasi penyempurnaan pasca-IBFS yang dibutuhkan **SERDA** agar mencapai solusi optimal LP eksak di seluruh kasus uji.
 
 ---
 
@@ -482,29 +489,42 @@ Repositori ini mengintegrasikan 8 algoritma pembentuk IBFS:
 
 ```text
 .
-├── dataset/                    # Direktori testcase transportation problem
-│   ├── G1_N01.txt ... G9_R5.txt# 69 file data uji standar (.txt)
-│   └── exact_optimal.json      # Ground truth solusi optimal eksak
-├── img/                        # Aset gambar dokumentasi
-│   ├── flowchart-serda.png     # Diagram alir logika algoritma SERDA
-│   └── flowchart-vam.png       # Diagram alir logika algoritma VAM
-├── src/                        # Berkas kode sumber algoritma & runner
-│   ├── SERDA.c                 # Implementasi C metode SERDA (DMO-VAM)
-│   ├── FVAM.c                  # Implementasi C metode FVAM
-│   ├── THP.c                   # Implementasi C metode THP
-│   ├── VAM.c                   # Implementasi C metode VAM standar
-│   ├── SAM.c                   # Implementasi C metode SAM
-│   ├── RBSM.cpp                # Implementasi C++ metode RBSM
-│   ├── CSM.cpp                 # Implementasi C++ metode CSM
-│   ├── IHW.c                   # Implementasi C metode IHW
-│   └── benchmark.cpp           # Program runner automated benchmarking 69 TC
-├── results/                    # Direktori laporan luaran pengujian
-│   ├── benchmark_summary.csv   # Ringkasan statistik performa 8 metode
-│   ├── benchmark_details.csv   # Data rincian biaya dan gap per testcase
-│   └── benchmark_report.txt    # Laporan komparasi tekstual lengkap
-├── Makefile                    # Otomasi kompilasi dan pembersihan berkas
-├── .gitattributes              # Konfigurasi atribut dan normalisasi Git
-└── README.md                   # Dokumentasi teknis proyek
+├── dataset/
+│   ├── dataset96/                  # Dataset uji utama (96 file .txt + exact_optimal.json)
+│   └── dataset69/                  # Arsip dataset sebelumnya (69 file .txt + exact_optimal.json)
+├── Docs/                           # Naskah LaTeX paper, tabel, dan grafik hasil TC96
+├── img/                            # Aset gambar dokumentasi
+│   ├── flowchart-serda.png         # Diagram alir logika algoritma SERDA
+│   └── flowchart-vam.png           # Diagram alir logika algoritma VAM
+├── src/                            # Berkas kode sumber algoritma & runner
+│   ├── SERDA.c                     # Implementasi C metode SERDA (DMO-VAM)
+│   ├── FVAM.c                      # Implementasi C metode FVAM
+│   ├── THP.c                       # Implementasi C metode THP
+│   ├── VAM.c                       # Implementasi C metode VAM standar
+│   ├── SAM.c                       # Implementasi C metode SAM
+│   ├── RBSM.cpp                    # Implementasi C++ metode RBSM
+│   ├── CSM.cpp                     # Implementasi C++ metode CSM
+│   ├── IHW.c                       # Implementasi C metode IHW
+│   ├── stepping_stone.c            # Penyempurnaan optimalitas Stepping Stone untuk SERDA
+│   ├── benchmark.cpp               # Program runner automated benchmarking (15 metode)
+│   └── baru/                       # 7 metode pembanding tambahan
+│       ├── BCE.c                   # Implementasi C metode BCE
+│       ├── JHM.c                   # Implementasi C metode JHM
+│       ├── LCM.cpp                 # Implementasi C++ metode LCM
+│       ├── NWCM.cpp                # Implementasi C++ metode NWCM
+│       ├── RCWMCAM.c               # Implementasi C metode RCWMCAM
+│       ├── SSM.c                   # Implementasi C metode SSM
+│       └── TOCM-TDM1.c             # Implementasi C metode TOCM-TDM1
+├── results/
+│   ├── dataset96/                  # Luaran benchmark utama (96 TC, 15 metode)
+│   │   ├── benchmark_summary.csv   # Ringkasan statistik performa 15 metode
+│   │   ├── benchmark_details.csv   # Rincian biaya dan gap per testcase (96 TC)
+│   │   └── benchmark_report.txt    # Laporan komparasi tekstual lengkap
+│   └── dataset69/                  # Arsip luaran benchmark 69 TC
+├── Makefile                        # Otomasi kompilasi, benchmark, dan pembersihan berkas
+├── .gitattributes                  # Konfigurasi atribut dan normalisasi Git
+├── .gitignore                      # Daftar pengecualian berkas biner dan sementara
+└── README.md                       # Dokumentasi teknis proyek
 ```
 
 ---
@@ -519,6 +539,7 @@ Repositori ini mengintegrasikan 8 algoritma pembentuk IBFS:
 ```bash
 make all
 ```
+Perintah ini mengompilasi ke-15 program metode IBFS, `stepping_stone.exe`, dan `benchmark.exe`.
 
 ### Membersihkan Hasil Kompilasi (`make clean`)
 ```bash
@@ -530,20 +551,24 @@ Perintah `make clean` mendeteksi sistem operasi secara otomatis (menggunakan `de
 
 ## 9. Menjalankan Automated Benchmark
 
-Untuk menjalankan pengujian otomatis terhadap 69 testcase untuk ke-8 metode secara sekaligus ($69 \times 8 = 552$ eksekusi):
+Untuk menjalankan pengujian otomatis terhadap **96 testcase (`dataset/dataset96`)** untuk ke-15 metode sekaligus ($96 \times 15 = 1.440$ eksekusi):
 
+```bash
+make benchmark96
+```
+Atau jalankan binernya secara langsung dengan menunjuk folder dataset dan folder luaran:
+```bash
+./benchmark.exe dataset/dataset96 results/dataset96
+```
+Jika ingin menjalankan benchmark pada kedua kumpulan dataset (`dataset69` dan `dataset96`) sekaligus:
 ```bash
 make benchmark
 ```
-Atau jalankan binernya secara langsung:
-```bash
-./benchmark.exe
-```
 
-Hasil pengujian akan diperbarui pada direktori `results/`:
-- `results/benchmark_summary.csv`: Ringkasan metrik akurasi, mean gap, dan rata-rata waktu.
-- `results/benchmark_details.csv`: Data matriks biaya per kasus uji.
-- `results/benchmark_report.txt`: Laporan perbandingan lengkap terformat.
+Hasil pengujian utama (`dataset96`) tersimpan pada direktori `results/dataset96/`:
+- `results/dataset96/benchmark_summary.csv`: Ringkasan metrik akurasi, gap deviasi, dan rata-rata waktu untuk 15 metode.
+- `results/dataset96/benchmark_details.csv`: Rincian biaya, gap, dan status optimal per kasus uji.
+- `results/dataset96/benchmark_report.txt`: Laporan perbandingan lengkap terformat.
 
 ---
 
@@ -551,23 +576,44 @@ Hasil pengujian akan diperbarui pada direktori `results/`:
 
 ### Mode Human-Readable (Trace Iterasi)
 ```bash
-./SERDA.exe dataset/G1_N01.txt
-./VAM.exe   dataset/G1_N01.txt
-./SAM.exe   dataset/G1_N01.txt
-./CSM.exe   dataset/G1_N01.txt
-./RBSM.exe  dataset/G1_N01.txt
-./IHW.exe   dataset/G1_N01.txt
-./THP.exe   dataset/G1_N01.txt
-./FVAM.exe  dataset/G1_N01.txt
+./SERDA.exe     dataset/dataset96/N01.txt
+./VAM.exe       dataset/dataset96/N01.txt
+./SAM.exe       dataset/dataset96/N01.txt
+./CSM.exe       dataset/dataset96/N01.txt
+./RBSM.exe      dataset/dataset96/N01.txt
+./IHW.exe       dataset/dataset96/N01.txt
+./THP.exe       dataset/dataset96/N01.txt
+./FVAM.exe      dataset/dataset96/N01.txt
+./BCE.exe       dataset/dataset96/N01.txt
+./JHM.exe       dataset/dataset96/N01.txt
+./LCM.exe       dataset/dataset96/N01.txt
+./NWCM.exe      dataset/dataset96/N01.txt
+./RCWMCAM.exe   dataset/dataset96/N01.txt
+./SSM.exe       dataset/dataset96/N01.txt
+./TOCM-TDM1.exe dataset/dataset96/N01.txt
+```
+
+Untuk melihat langkah penyempurnaan **Stepping Stone** dari hasil IBFS SERDA (misalnya pada kasus suboptimal `N07.txt`):
+```bash
+./stepping_stone.exe dataset/dataset96/N07.txt
 ```
 
 ### Mode Machine-Readable (`--benchmark`)
 ```bash
-./SERDA.exe dataset/G1_N01.txt --benchmark
+./SERDA.exe dataset/dataset96/N01.txt --benchmark
 ```
 *Format Output:*
 ```text
-METHOD:SERDA,STATUS:SUCCESS,COST:5600.00,FEASIBLE:1,TIME_MS:0.0870
+METHOD:SERDA,STATUS:SUCCESS,COST:5600.00,FEASIBLE:1,TIME_MS:0.0000,ITER:5
+```
+
+Untuk mode `--benchmark` pada `stepping_stone.exe`:
+```bash
+./stepping_stone.exe dataset/dataset96/N07.txt --benchmark
+```
+*Format Output:*
+```text
+METHOD:SERDA_SS,STATUS:SUCCESS,IBFS_COST:1165.00,OPT_COST:1160.00,FEASIBLE:1,SS_ITER:1,SS_IMPROVE_ITER:1,TIME_MS:0.0000
 ```
 
 ---
@@ -611,130 +657,180 @@ Fungsi balancing otomatis diterapkan pada setiap program:
    - **Std Dev Gap**: Standar deviasi yang menunjukkan konsistensi metode.
 
 ---
-
 # Hasil Pengujian & Analisis Komparasi
 
-## 13. Ringkasan Hasil Benchmark (69 Testcase)
+## 13. Ringkasan Hasil Benchmark (96 Testcase)
 
-Tabel berikut menyajikan rekapitulasi performa 8 metode yang diuji terhadap seluruh 69 testcase standar:
+Tabel berikut menyajikan rekapitulasi performa seluruh **15 metode** yang diuji terhadap **96 testcase standar (`dataset/dataset96`)**:
 
 | Peringkat | Metode | Optimal Hits | Akurasi (%) | Mean Gap (%) | Median Gap (%) | Max Gap (%) | Std Dev (%) | Avg Time (ms) |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | **SERDA** | **57 / 69** | **82.61%** | **0.45%** | **0.00%** | **9.49%** | **1.53%** | 0.101 ms |
-| 2 | **SAM** | 48 / 69 | 69.57% | 2.12% | 0.00% | 21.53% | 4.26% | 0.174 ms |
-| 3 | **CSM** | 45 / 69 | 65.22% | 2.53% | 0.00% | 32.66% | 5.35% | 0.159 ms |
-| 4 | **RBSM** | 45 / 69 | 65.22% | 2.33% | 0.00% | 28.31% | 4.77% | 0.290 ms |
-| 5 | **IHW** | 40 / 69 | 57.97% | 4.44% | 0.00% | 66.99% | 10.41% | 0.638 ms |
-| 6 | **VAM** | 36 / 69 | 52.17% | 3.57% | 0.00% | 21.14% | 5.44% | 0.406 ms |
-| 7 | **THP** | 29 / 69 | 42.03% | 5.19% | 1.22% | 72.73% | 11.27% | 0.015 ms |
-| 8 | **FVAM** | 28 / 69 | 40.58% | 4.19% | 0.41% | 48.33% | 7.46% | 0.130 ms |
+| 1 | **SERDA** | **87 / 96** | **90.62%** | **0.15%** | **0.00%** | **4.62%** | **0.65%** | **0.0521 ms** |
+| 2 | **CSM** | 67 / 96 | 69.79% | 2.17% | 0.00% | 45.71% | 6.82% | 0.2604 ms |
+| 3 | **SAM** | 66 / 96 | 68.75% | 1.61% | 0.00% | 27.50% | 4.25% | 0.1875 ms |
+| 4 | **RBSM** | 65 / 96 | 67.71% | 2.30% | 0.00% | 45.71% | 6.92% | 0.2188 ms |
+| 5 | **SSM** | 64 / 96 | 66.67% | 1.43% | 0.00% | 20.00% | 3.13% | 0.8854 ms |
+| 6 | **TOCM-TDM1** | 62 / 96 | 64.58% | 1.70% | 0.00% | 20.31% | 3.81% | 0.4583 ms |
+| 7 | **BCE** | 62 / 96 | 64.58% | 2.23% | 0.00% | 36.84% | 5.08% | 0.7604 ms |
+| 8 | **JHM** | 52 / 96 | 54.17% | 5.39% | 0.00% | 167.94% | 18.62% | 0.4271 ms |
+| 9 | **VAM** | 49 / 96 | 51.04% | 4.66% | 0.00% | 98.25% | 11.40% | 0.4792 ms |
+| 10 | **FVAM** | 44 / 96 | 45.83% | 6.64% | 0.24% | 167.94% | 19.59% | 0.0729 ms |
+| 11 | **IHW** | 43 / 96 | 44.79% | 6.75% | 0.82% | 66.99% | 12.16% | 0.7188 ms |
+| 12 | **THP** | 42 / 96 | 43.75% | 5.56% | 1.70% | 81.67% | 12.19% | 0.0417 ms |
+| 13 | **RCWMCAM** | 40 / 96 | 41.67% | 4.39% | 0.98% | 36.84% | 7.00% | 0.2708 ms |
+| 14 | **LCM** | 29 / 96 | 30.21% | 7.57% | 2.25% | 75.47% | 12.45% | 0.8125 ms |
+| 15 | **NWCM** | 13 / 96 | 13.54% | 32.51% | 23.66% | 403.33% | 49.78% | 0.8438 ms |
 
 ### Perbandingan Runtime Setiap Metode
 
-Tabel berikut menyajikan peringkat efisiensi waktu eksekusi (*runtime*) dari masing-masing metode yang diuji pada seluruh 69 testcase:
+Tabel berikut menyajikan peringkat efisiensi waktu eksekusi (*runtime*) dari masing-masing metode pada seluruh 96 testcase:
 
-| Peringkat | Metode | Rata-rata Waktu (ms) | Total Waktu Eksekusi (69 TC) |
+| Peringkat | Metode | Rata-rata Waktu (ms) | Total Waktu Eksekusi (96 TC) |
 |:---:|:---|---:|---:|
-| 1 | **THP** | 0.0145 ms | 1.00 ms |
-| 2 | **SERDA** | 0.1014 ms | 7.00 ms |
-| 3 | **FVAM** | 0.1304 ms | 9.00 ms |
-| 4 | **CSM** | 0.1594 ms | 11.00 ms |
-| 5 | **SAM** | 0.1739 ms | 12.00 ms |
-| 6 | **RBSM** | 0.2899 ms | 20.00 ms |
-| 7 | **VAM** | 0.4058 ms | 28.00 ms |
-| 8 | **IHW** | 0.6377 ms | 44.00 ms |
+| 1 | **THP** | 0.0417 ms | 4.00 ms |
+| 2 | **SERDA** | 0.0521 ms | 5.00 ms |
+| 3 | **FVAM** | 0.0729 ms | 7.00 ms |
+| 4 | **SAM** | 0.1875 ms | 18.00 ms |
+| 5 | **RBSM** | 0.2188 ms | 21.00 ms |
+| 6 | **CSM** | 0.2604 ms | 25.00 ms |
+| 7 | **RCWMCAM** | 0.2708 ms | 26.00 ms |
+| 8 | **JHM** | 0.4271 ms | 41.00 ms |
+| 9 | **TOCM-TDM1** | 0.4583 ms | 44.00 ms |
+| 10 | **VAM** | 0.4792 ms | 46.00 ms |
+| 11 | **IHW** | 0.7188 ms | 69.00 ms |
+| 12 | **BCE** | 0.7604 ms | 73.00 ms |
+| 13 | **LCM** | 0.8125 ms | 78.00 ms |
+| 14 | **NWCM** | 0.8438 ms | 81.00 ms |
+| 15 | **SSM** | 0.8854 ms | 85.00 ms |
+
+### Penyempurnaan Optimalitas dengan Stepping Stone (SERDA)
+
+Untuk melihat berapa langkah penyempurnaan yang dibutuhkan hingga seluruh 96 kasus uji mencapai solusi optimal LP eksak, hasil IBFS **SERDA** dijalankan melalui algoritma **Stepping Stone** (`src/stepping_stone.c`):
+- **68 kasus uji** sudah optimal langsung pada IBFS SERDA dengan **0 iterasi** Stepping Stone.
+- **19 kasus uji** sudah bernilai optimal pada IBFS SERDA dan memerlukan **42 pivot degenerasi** ($\theta = 0$) untuk memverifikasi kondisi optimalitas basis (`0` pivot peningkat biaya).
+- **9 kasus uji** suboptimal (`FV13`, `FV21`, `MRM_HDTP2`, `MRM_HDTP3`, `N03`, `N05`, `N07`, `N26`, `N32`) seluruhnya mencapai solusi optimal eksak hanya dalam **16 pivot peningkat biaya** (**19 total pivot**).
+- Secara keseluruhan, gabungan **SERDA + Stepping Stone** mencapai **96/96 solusi optimal (100%)** dengan total **61 pivot Stepping Stone** (**16 improving pivots**).
 
 ---
 
-## 14. Tabel Perbandingan Hasil Lengkap: VAM vs SERDA vs Optimal (69 TC)
+## 14. Tabel Perbandingan Hasil Lengkap: VAM vs SERDA vs Optimal (96 TC)
 
-Berikut adalah data komparasi biaya antara VAM standar, SERDA Method, dan Solusi Optimal Eksak pada 69 berkas testcase:
+Berikut adalah data komparasi biaya antara VAM standar, SERDA Method, dan Solusi Optimal Eksak pada **96 berkas testcase (`dataset96`)**:
 
 > **Catatan**: Tanda bintang (`*`) menandakan bahwa metode menghasilkan biaya yang identik dengan nilai solusi optimal eksak.
 
 | No | Test Case | VAM Cost | SERDA Cost | Solusi Optimal | Keterangan Perbandingan |
 |:---:|:---|---:|---:|---:|:---|
-| 1 | `G1_N01.txt` | 5600* | 5600* | 5600 | Keduanya Optimal |
-| 2 | `G1_N12.txt` | 425* | 425* | 425 | Keduanya Optimal |
-| 3 | `G1_N21.txt` | 4205* | 4205* | 4205 | Keduanya Optimal |
-| 4 | `G1_P07.txt` | 327 | 291* | 291 | SERDA Optimal, VAM Suboptimal (+12.37%) |
-| 5 | `G1_P11.txt` | 600* | 600* | 600 | Keduanya Optimal |
-| 6 | `G1_P17.txt` | 490 | 475* | 475 | SERDA Optimal, VAM Suboptimal (+3.16%) |
-| 7 | `G1_P18.txt` | 555* | 555* | 555 | Keduanya Optimal |
-| 8 | `G1_P19.txt` | 1500 | 1390* | 1390 | SERDA Optimal, VAM Suboptimal (+7.91%) |
-| 9 | `G2_N02.txt` | 28* | 28* | 28 | Keduanya Optimal |
-| 10 | `G2_N14.txt` | 960 | 920* | 920 | SERDA Optimal, VAM Suboptimal (+4.35%) |
-| 11 | `G2_N15.txt` | 156* | 156* | 156 | Keduanya Optimal |
-| 12 | `G2_N22.txt` | 12075* | 12075* | 12075 | Keduanya Optimal |
-| 13 | `G2_N23.txt` | 23* | 23* | 23 | Keduanya Optimal |
-| 14 | `G2_P12.txt` | 180* | 180* | 180 | Keduanya Optimal |
-| 15 | `G3_N31.txt` | 1480* | 1480* | 1480 | Keduanya Optimal |
-| 16 | `G3_N33.txt` | 1430 | 1250* | 1250 | SERDA Optimal, VAM Suboptimal (+14.40%) |
-| 17 | `G3_N35.txt` | 320 | 280* | 280 | SERDA Optimal, VAM Suboptimal (+14.29%) |
-| 18 | `G3_P02.txt` | 2850* | 2850* | 2850 | Keduanya Optimal |
-| 19 | `G3_P03.txt` | 149* | 149* | 149 | Keduanya Optimal |
-| 20 | `G3_P04.txt` | 450* | 450* | 450 | Keduanya Optimal |
-| 21 | `G3_P09.txt` | 845* | 845* | 845 | Keduanya Optimal |
-| 22 | `G3_P13.txt` | 3210* | 3210* | 3210 | Keduanya Optimal |
-| 23 | `G3_P20.txt` | 3320* | 3320* | 3320 | Keduanya Optimal |
-| 24 | `G3_S07.txt` | 326 | 305* | 305 | SERDA Optimal, VAM Suboptimal (+6.89%) |
-| 25 | `G4_N07.txt` | 1220 | 1165 | 1160 | SERDA lebih mendekati optimal |
-| 26 | `G4_N10.txt` | 990 | 910* | 910 | SERDA Optimal, VAM Suboptimal (+8.79%) |
-| 27 | `G4_N11.txt` | 2980 | 2460* | 2460 | SERDA Optimal, VAM Suboptimal (+21.14%) |
-| 28 | `G4_N16.txt` | 1590 | 1510* | 1510 | SERDA Optimal, VAM Suboptimal (+5.30%) |
-| 29 | `G4_N17.txt` | 779 | 743* | 743 | SERDA Optimal, VAM Suboptimal (+4.85%) |
-| 30 | `G4_N25.txt` | 849 | 809* | 809 | SERDA Optimal, VAM Suboptimal (+4.94%) |
-| 31 | `G4_N29.txt` | 3857* | 3857* | 3857 | Keduanya Optimal |
-| 32 | `G4_P01.txt` | 605* | 605* | 605 | Keduanya Optimal |
-| 33 | `G5_N06.txt` | 8350 | 7750* | 7750 | SERDA Optimal, VAM Suboptimal (+7.74%) |
-| 34 | `G5_N13.txt` | 5125 | 4525* | 4525 | SERDA Optimal, VAM Suboptimal (+13.26%) |
-| 35 | `G5_N18.txt` | 1745 | 1650* | 1650 | SERDA Optimal, VAM Suboptimal (+5.76%) |
-| 36 | `G5_N24.txt` | 3520 | 3460* | 3460 | SERDA Optimal, VAM Suboptimal (+1.73%) |
-| 37 | `G5_N27.txt` | 68804 | 59356* | 59356 | SERDA Optimal, VAM Suboptimal (+15.92%) |
-| 38 | `G5_N28.txt` | 2090* | 2090* | 2090 | Keduanya Optimal |
-| 39 | `G5_N30.txt` | 473 | 465* | 465 | SERDA Optimal, VAM Suboptimal (+1.72%) |
-| 40 | `G6_N04.txt` | 1580* | 1580* | 1580 | Keduanya Optimal |
-| 41 | `G6_N09.txt` | 114 | 111* | 111 | SERDA Optimal, VAM Suboptimal (+2.70%) |
-| 42 | `G6_N32.txt` | 1820 | 1820 | 1780 | Keduanya Suboptimal Seimbang |
-| 43 | `G6_N34.txt` | 510* | 510* | 510 | Keduanya Optimal |
-| 44 | `G6_P05.txt` | 290* | 290* | 290 | Keduanya Optimal |
-| 45 | `G6_P10.txt` | 212* | 212* | 212 | Keduanya Optimal |
-| 46 | `G6_RBSM1.txt` | 18855* | 18855* | 18855 | Keduanya Optimal |
-| 47 | `G6_RBSM2.txt` | 153500* | 153500* | 153500 | Keduanya Optimal |
-| 48 | `G6_S04.txt` | 3150 | 3150 | 3125 | Keduanya Suboptimal Seimbang |
-| 49 | `G7_N03.txt` | 1104 | 1103 | 1102 | SERDA lebih mendekati optimal |
-| 50 | `G7_N05.txt` | 470 | 415 | 410 | SERDA lebih mendekati optimal |
-| 51 | `G7_N26.txt` | 490* | 502 | 490 | VAM Optimal |
-| 52 | `G7_P06.txt` | 49* | 49* | 49 | Keduanya Optimal |
-| 53 | `G7_P08.txt` | 11000 | 10625* | 10625 | SERDA Optimal, VAM Suboptimal (+3.53%) |
-| 54 | `G7_P14.txt` | 175* | 175* | 175 | Keduanya Optimal |
-| 55 | `G7_P15.txt` | 12810 | 10830* | 10830 | SERDA Optimal, VAM Suboptimal (+18.28%) |
-| 56 | `G7_P16.txt` | 340 | 325* | 325 | SERDA Optimal, VAM Suboptimal (+4.62%) |
-| 57 | `G8_RBSM3.txt` | 1044180* | 1044180* | 1044180 | Keduanya Optimal |
-| 58 | `G8_RBSM4.txt` | 93351 | 92259 | 92212 | SERDA sangat dekat ke optimal (Gap 0.05%) |
-| 59 | `G8_RBSM5.txt` | 116020* | 116020* | 116020 | Keduanya Optimal |
-| 60 | `G8_S01.txt` | 5148 | 5302 | 5067 | Keduanya Suboptimal |
-| 61 | `G8_S02.txt` | 1089 | 1098 | 1080 | Keduanya Suboptimal |
-| 62 | `G8_S03.txt` | 948 | 969 | 885 | Keduanya Suboptimal |
-| 63 | `G8_S05.txt` | 1801 | 1600 | 1586 | SERDA lebih baik (Gap 0.88% vs 13.55%) |
-| 64 | `G8_S06.txt` | 5409 | 5022 | 4702 | SERDA lebih baik (Gap 6.80% vs 15.03%) |
-| 65 | `G9_R1.txt` | 12928429* | 12928429* | 12928429 | Keduanya Optimal |
-| 66 | `G9_R2.txt` | 13657053* | 13657053* | 13657053 | Keduanya Optimal |
-| 67 | `G9_R3.txt` | 12296587* | 12296587* | 12296587 | Keduanya Optimal |
-| 68 | `G9_R4.txt` | 14117586* | 14117586* | 14117586 | Keduanya Optimal |
-| 69 | `G9_R5.txt` | 14017419* | 14017419* | 14017419 | Keduanya Optimal |
+| 1 | `CIDI01.txt` | 520 | 380* | 380 | SERDA Optimal, VAM Suboptimal (+36.84%) |
+| 2 | `CIDI02.txt` | 460 | 390* | 390 | SERDA Optimal, VAM Suboptimal (+17.95%) |
+| 3 | `CIDI03.txt` | 305 | 295* | 295 | SERDA Optimal, VAM Suboptimal (+3.39%) |
+| 4 | `CIDI04.txt` | 276* | 276* | 276 | Keduanya Optimal |
+| 5 | `CIDI05.txt` | 334 | 298* | 298 | SERDA Optimal, VAM Suboptimal (+12.08%) |
+| 6 | `CIDI06.txt` | 555 | 525* | 525 | SERDA Optimal, VAM Suboptimal (+5.71%) |
+| 7 | `CIDI07.txt` | 520 | 480* | 480 | SERDA Optimal, VAM Suboptimal (+8.33%) |
+| 8 | `CIDI08.txt` | 308* | 308* | 308 | Keduanya Optimal |
+| 9 | `CIDI09.txt` | 260 | 240* | 240 | SERDA Optimal, VAM Suboptimal (+8.33%) |
+| 10 | `CIDI10.txt` | 35* | 35* | 35 | Keduanya Optimal |
+| 11 | `CIDI12.txt` | 150 | 139* | 139 | SERDA Optimal, VAM Suboptimal (+7.91%) |
+| 12 | `CIDI13.txt` | 29* | 29* | 29 | Keduanya Optimal |
+| 13 | `CIDI14.txt` | 243* | 243* | 243 | Keduanya Optimal |
+| 14 | `CIDI15.txt` | 796* | 796* | 796 | Keduanya Optimal |
+| 15 | `CIDI17.txt` | 105* | 105* | 105 | Keduanya Optimal |
+| 16 | `CIDI19.txt` | 2170 | 2040* | 2040 | SERDA Optimal, VAM Suboptimal (+6.37%) |
+| 17 | `FV03.txt` | 7100 | 6400* | 6400 | SERDA Optimal, VAM Suboptimal (+10.94%) |
+| 18 | `FV04.txt` | 3210* | 3210* | 3210 | Keduanya Optimal |
+| 19 | `FV07.txt` | 112* | 112* | 112 | Keduanya Optimal |
+| 20 | `FV08.txt` | 420* | 420* | 420 | Keduanya Optimal |
+| 21 | `FV11.txt` | 1200* | 1200* | 1200 | Keduanya Optimal |
+| 22 | `FV12.txt` | 2600 | 2500* | 2500 | SERDA Optimal, VAM Suboptimal (+4.00%) |
+| 23 | `FV13.txt` | 571 | 571 | 568 | Keduanya Suboptimal Seimbang (+0.53%) |
+| 24 | `FV14.txt` | 9200* | 9200* | 9200 | Keduanya Optimal |
+| 25 | `FV15.txt` | 2850* | 2850* | 2850 | Keduanya Optimal |
+| 26 | `FV16.txt` | 273* | 273* | 273 | Keduanya Optimal |
+| 27 | `FV17.txt` | 3245900 | 1637300* | 1637300 | SERDA Optimal, VAM Suboptimal (+98.25%) |
+| 28 | `FV18.txt` | 224 | 180* | 180 | SERDA Optimal, VAM Suboptimal (+24.44%) |
+| 29 | `FV21.txt` | 2130 | 2130 | 2070 | Keduanya Suboptimal Seimbang (+2.90%) |
+| 30 | `FV22.txt` | 109* | 109* | 109 | Keduanya Optimal |
+| 31 | `FV23.txt` | 880 | 840* | 840 | SERDA Optimal, VAM Suboptimal (+4.76%) |
+| 32 | `FV24.txt` | 2164000 | 2146750* | 2146750 | SERDA Optimal, VAM Suboptimal (+0.80%) |
+| 33 | `FV25.txt` | 305 | 290* | 290 | SERDA Optimal, VAM Suboptimal (+5.17%) |
+| 34 | `FV28.txt` | 2850 | 2755* | 2755 | SERDA Optimal, VAM Suboptimal (+3.45%) |
+| 35 | `FV29.txt` | 1020* | 1020* | 1020 | Keduanya Optimal |
+| 36 | `FV30.txt` | 730* | 730* | 730 | Keduanya Optimal |
+| 37 | `FV32.txt` | 1315 | 1285* | 1285 | SERDA Optimal, VAM Suboptimal (+2.33%) |
+| 38 | `FV33.txt` | 1819 | 1763* | 1763 | SERDA Optimal, VAM Suboptimal (+3.18%) |
+| 39 | `MRM_BTP1.txt` | 490 | 475* | 475 | SERDA Optimal, VAM Suboptimal (+3.16%) |
+| 40 | `MRM_BTP10.txt` | 68* | 68* | 68 | Keduanya Optimal |
+| 41 | `MRM_BTP3.txt` | 248 | 240* | 240 | SERDA Optimal, VAM Suboptimal (+3.33%) |
+| 42 | `MRM_BTP6.txt` | 3320* | 3320* | 3320 | Keduanya Optimal |
+| 43 | `MRM_BTP7.txt` | 1500 | 1390* | 1390 | SERDA Optimal, VAM Suboptimal (+7.91%) |
+| 44 | `MRM_HDTP2.txt` | 2740 | 2670 | 2660 | SERDA lebih baik (Gap 0.38% vs 3.01%) |
+| 45 | `MRM_HDTP3.txt` | 2740 | 2720 | 2600 | SERDA lebih baik (Gap 4.62% vs 5.38%) |
+| 46 | `MRM_UTP2.txt` | 13225 | 12475* | 12475 | SERDA Optimal, VAM Suboptimal (+6.01%) |
+| 47 | `N01.txt` | 5600* | 5600* | 5600 | Keduanya Optimal |
+| 48 | `N02.txt` | 28* | 28* | 28 | Keduanya Optimal |
+| 49 | `N03.txt` | 1104 | 1103 | 1102 | SERDA lebih baik (Gap 0.09% vs 0.18%) |
+| 50 | `N04.txt` | 555* | 555* | 555 | Keduanya Optimal |
+| 51 | `N05.txt` | 470 | 415 | 410 | SERDA lebih baik (Gap 1.22% vs 14.63%) |
+| 52 | `N06.txt` | 8350 | 7750* | 7750 | SERDA Optimal, VAM Suboptimal (+7.74%) |
+| 53 | `N07.txt` | 1220 | 1165 | 1160 | SERDA lebih baik (Gap 0.43% vs 5.17%) |
+| 54 | `N09.txt` | 114 | 111* | 111 | SERDA Optimal, VAM Suboptimal (+2.70%) |
+| 55 | `N10.txt` | 990 | 910* | 910 | SERDA Optimal, VAM Suboptimal (+8.79%) |
+| 56 | `N11.txt` | 2980 | 2460* | 2460 | SERDA Optimal, VAM Suboptimal (+21.14%) |
+| 57 | `N12.txt` | 425* | 425* | 425 | Keduanya Optimal |
+| 58 | `N13.txt` | 5125 | 4525* | 4525 | SERDA Optimal, VAM Suboptimal (+13.26%) |
+| 59 | `N14.txt` | 960 | 920* | 920 | SERDA Optimal, VAM Suboptimal (+4.35%) |
+| 60 | `N15.txt` | 156* | 156* | 156 | Keduanya Optimal |
+| 61 | `N16.txt` | 1590 | 1510* | 1510 | SERDA Optimal, VAM Suboptimal (+5.30%) |
+| 62 | `N17.txt` | 779 | 743* | 743 | SERDA Optimal, VAM Suboptimal (+4.85%) |
+| 63 | `N18.txt` | 1745 | 1650* | 1650 | SERDA Optimal, VAM Suboptimal (+5.76%) |
+| 64 | `N21.txt` | 4205* | 4205* | 4205 | Keduanya Optimal |
+| 65 | `N22.txt` | 12075* | 12075* | 12075 | Keduanya Optimal |
+| 66 | `N23.txt` | 23* | 23* | 23 | Keduanya Optimal |
+| 67 | `N24.txt` | 3520 | 3460* | 3460 | SERDA Optimal, VAM Suboptimal (+1.73%) |
+| 68 | `N25.txt` | 849 | 809* | 809 | SERDA Optimal, VAM Suboptimal (+4.94%) |
+| 69 | `N26.txt` | 490* | 502 | 490 | VAM Optimal, SERDA Suboptimal (+2.45%) |
+| 70 | `N27.txt` | 68804 | 59356* | 59356 | SERDA Optimal, VAM Suboptimal (+15.92%) |
+| 71 | `N28.txt` | 2090* | 2090* | 2090 | Keduanya Optimal |
+| 72 | `N29.txt` | 3857* | 3857* | 3857 | Keduanya Optimal |
+| 73 | `N30.txt` | 473 | 465* | 465 | SERDA Optimal, VAM Suboptimal (+1.72%) |
+| 74 | `N31.txt` | 1480* | 1480* | 1480 | Keduanya Optimal |
+| 75 | `N32.txt` | 1820 | 1820 | 1780 | Keduanya Suboptimal Seimbang (+2.25%) |
+| 76 | `N33.txt` | 1430 | 1250* | 1250 | SERDA Optimal, VAM Suboptimal (+14.40%) |
+| 77 | `N34.txt` | 510* | 510* | 510 | Keduanya Optimal |
+| 78 | `N35.txt` | 320 | 280* | 280 | SERDA Optimal, VAM Suboptimal (+14.29%) |
+| 79 | `R1.txt` | 12928429* | 12928429* | 12928429 | Keduanya Optimal |
+| 80 | `R2.txt` | 13657053* | 13657053* | 13657053 | Keduanya Optimal |
+| 81 | `R3.txt` | 12296587* | 12296587* | 12296587 | Keduanya Optimal |
+| 82 | `R4.txt` | 14117586* | 14117586* | 14117586 | Keduanya Optimal |
+| 83 | `R5.txt` | 14017419* | 14017419* | 14017419 | Keduanya Optimal |
+| 84 | `S1.txt` | 18855* | 18855* | 18855 | Keduanya Optimal |
+| 85 | `S2.txt` | 153500* | 153500* | 153500 | Keduanya Optimal |
+| 86 | `S3.txt` | 116020* | 116020* | 116020 | Keduanya Optimal |
+| 87 | `TIED1.txt` | 95* | 95* | 95 | Keduanya Optimal |
+| 88 | `TIED10.txt` | 590* | 590* | 590 | Keduanya Optimal |
+| 89 | `TIED2.txt` | 170* | 170* | 170 | Keduanya Optimal |
+| 90 | `TIED3.txt` | 320* | 320* | 320 | Keduanya Optimal |
+| 91 | `TIED4.txt` | 250* | 250* | 250 | Keduanya Optimal |
+| 92 | `TIED5.txt` | 1140* | 1140* | 1140 | Keduanya Optimal |
+| 93 | `TIED6.txt` | 860* | 860* | 860 | Keduanya Optimal |
+| 94 | `TIED7.txt` | 880* | 880* | 880 | Keduanya Optimal |
+| 95 | `TIED8.txt` | 610 | 600* | 600 | SERDA Optimal, VAM Suboptimal (+1.67%) |
+| 96 | `TIED9.txt` | 250* | 250* | 250 | Keduanya Optimal |
 
 ---
 
 ## 15. Kesimpulan Komparasi VAM vs SERDA
 
-Berdasarkan hasil pengujian empiris terhadap 69 testcase standar:
+Berdasarkan hasil pengujian empiris terhadap **96 testcase standar (`dataset/dataset96`)** bersama 13 metode pembanding lainnya:
 
 1. **Akurasi Solusi Optimal**:
-   Algoritma SERDA menghasilkan solusi optimal pada **57 dari 69 testcase (82.61%)**, dibandingkan VAM standar yang mencapai **36 dari 69 testcase (52.17%)**. Terdapat 21 kasus uji di mana SERDA berhasil mencapai solusi optimal sementara VAM menghasilkan nilai suboptimal.
+   SERDA mencapai solusi optimal pada **87 dari 96 testcase (90.62%)**, sedangkan VAM standar mencapai **49 dari 96 testcase (51.04%)**. Dari keseluruhan pengujian, SERDA memperoleh biaya yang lebih rendah daripada VAM pada **44 kasus uji** (39 kasus SERDA optimal saat VAM suboptimal, ditambah 5 kasus sama-sama suboptimal dengan biaya SERDA lebih kecil), sedangkan VAM hanya unggul pada **1 kasus** (`N26.txt`), dan sisanya **51 kasus** imbang (48 sama-sama optimal dan 3 sama-sama suboptimal dengan biaya setara).
 2. **Tingkat Deviasi (Optimality Gap)**:
-   Rata-rata deviasi biaya (*Mean Gap*) pada SERDA tercatat sebesar **0.45%**, lebih rendah dibandingkan VAM standar yang memiliki *Mean Gap* sebesar **3.57%**.
+   Rata-rata deviasi biaya (*Mean Gap*) pada SERDA tercatat sebesar **0.15%**, jauh di bawah VAM standar sebesar **4.66%** maupun peringkat kedua akurasi **CSM** (**2.17%**).
 3. **Stabilitas Deviasi Terburuk (*Max Gap*)**:
-   Deviasi terbesar (*Max Gap*) yang dihasilkan oleh VAM mencapai **21.14%** (terjadi pada kasus `G4_N11.txt`), sedangkan deviasi terbesar pada SERDA tidak melampaui **9.49%**.
+   Deviasi terbesar (*Max Gap*) pada VAM mencapai **98.25%** (terjadi pada kasus `FV17.txt`), sedangkan deviasi terbesar pada SERDA tidak melampaui **4.62%** (`MRM_HDTP3.txt`).
 4. **Waktu Komputasi**:
-   Rata-rata waktu eksekusi SERDA berada pada kisaran **0.101 ms** per kasus uji, setara dengan VAM standar (**0.406 ms**). Hal ini menunjukkan bahwa penambahan komputasi rata-rata dinamis dan aturan *tie-breaking* bertingkat tidak membebani efisiensi waktu komputasi secara nyata dan tetap berada dalam kelas kompleksitas polinomial $O(N^2 M + NM^2)$.
+   Rata-rata waktu eksekusi SERDA adalah **0.0521 ms** per testcase (total **5.00 ms** untuk 96 TC, tercepat kedua setelah THP), jauh lebih cepat dibandingkan VAM standar (**0.4792 ms**, total **46.00 ms**), dan tetap berada dalam kelas kompleksitas polinomial $O(N^2 M + NM^2)$.
+5. **Konvergensi ke Optimal Penuh (Stepping Stone)**:
+   Pada tahap pasca-IBFS menggunakan `src/stepping_stone.c`, sisa 9 kasus uji suboptimal dari SERDA disempurnakan hingga **96/96 optimal (100%)** hanya dalam **16 pivot peningkat biaya** (**61 total pivot** termasuk verifikasi basis degenerasi).
