@@ -405,8 +405,8 @@ int main(int argc, char *argv[]){
 	double elapsed_ms = ((double)(end_time - start_time) / CLOCKS_PER_SEC) * 1000.0;
 
 	if(benchmark_mode){
-		printf("METHOD:SAM,STATUS:%s,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f\n",
-		       feasible ? "SUCCESS" : "FAILED", total_alloc, feasible, elapsed_ms);
+		printf("METHOD:SAM,STATUS:%s,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+		       feasible ? "SUCCESS" : "FAILED", total_alloc, feasible, elapsed_ms, itertemp);
 	} else {
 		printf("\n\n");
 		for(p=0; p<jumlah_supply; p++){

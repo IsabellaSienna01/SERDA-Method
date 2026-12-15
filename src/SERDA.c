@@ -27,6 +27,7 @@ typedef struct {
     double **alloc;
     double total_cost;
     int feasible;
+    int iterations;
     double elapsed_time_ms;
 } TPSolution;
 
@@ -331,6 +332,7 @@ TPSolution* solve_SERDA(TPProblem *prob, int verbose) {
     free(lines);
     free(s);
     free(d);
+    sol->iterations = iteration;
 
     /* 6. Compute total cost with cost matrix */
     sol->total_cost = 0.0;
@@ -437,8 +439,8 @@ int main(int argc, char *argv[]) {
     TPSolution *sol = solve_SERDA(prob, !benchmark_mode);
 
     if (benchmark_mode) {
-        printf("METHOD:SERDA,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f\n",
-               sol->total_cost, sol->feasible, sol->elapsed_time_ms);
+        printf("METHOD:SERDA,STATUS:SUCCESS,COST:%.2f,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+               sol->total_cost, sol->feasible, sol->elapsed_time_ms, sol->iterations);
     }
 
     int ret = sol->feasible ? 0 : 2;

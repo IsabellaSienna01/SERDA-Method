@@ -204,8 +204,8 @@ int main(int argc, char *argv[]) {
     double elapsed_ms = ((double)(end_time - start_time) / CLOCKS_PER_SEC) * 1000.0;
 
     if (benchmark_mode) {
-        printf("METHOD:VAM,STATUS:SUCCESS,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f\n",
-               total_cost, feasible, elapsed_ms);
+        printf("METHOD:VAM,STATUS:SUCCESS,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n",
+               total_cost, feasible, elapsed_ms, iteration_count);
     } else {
         printf("=== HASIL AKHIR ===\n");
         printf("Total Iterasi (FNI): %d\n", iteration_count);

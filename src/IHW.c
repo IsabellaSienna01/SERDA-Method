@@ -824,7 +824,7 @@ static void printAllocationMatrixNumpyLike(const long long *allocationMatrix, in
     printf("]\n");
 }
 
-static long long solveIHW(const Problem *inputProblem, int verbose, long long *allocationMatrix) {
+static long long solveIHW(const Problem *inputProblem, int verbose, long long *allocationMatrix, int *iterationsOut) {
     Problem problem = *inputProblem;
 
     double *currentSupply = (double*)calloc((size_t)problem.m, sizeof(double));
@@ -1161,6 +1161,10 @@ static long long solveIHW(const Problem *inputProblem, int verbose, long long *a
         iteration++;
     }
 
+    if (iterationsOut) {
+        *iterationsOut = iteration - 1;
+    }
+
     long long totalCost = 0;
 
     for (int sourceIndex = 0; sourceIndex < problem.m; sourceIndex++) {
@@ -1368,7 +1372,7 @@ static void runSingleProblem(const char *filePath, int verboseIfTty) {
         return;
     }
 
-    (void)solveIHW(&problem, verbose, allocationMatrix);
+    (void)solveIHW(&problem, verbose, allocationMatrix, NULL);
 
     free(allocationMatrix);
     freeProblem(&problem);
@@ -1426,7 +1430,7 @@ static void runFolderProblem(const char *folderPath) {
             continue;
         }
 
-        long long totalCost = solveIHW(&problem, 0, allocationMatrix);
+        long long totalCost = solveIHW(&problem, 0, allocationMatrix, NULL);
 
         if (problem.effective != -1) {
             printf("%s : %lld | %lld\n",
@@ -1468,7 +1472,8 @@ static void runBenchmarkProblem(const char *filePath) {
         freeProblem(&problem);
         return;
     }
-    long long totalCost = solveIHW(&problem, 0, allocationMatrix);
+    int iterations = 0;
+    long long totalCost = solveIHW(&problem, 0, allocationMatrix, &iterations);
 
     int feasible = 1;
     for (int i = 0; i < problem.m; i++) {
@@ -1487,7 +1492,7 @@ static void runBenchmarkProblem(const char *filePath) {
     }
     clock_t end = clock();
     double ms = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
-    printf("METHOD:IHW,STATUS:SUCCESS,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f\n", totalCost, feasible, ms);
+    printf("METHOD:IHW,STATUS:SUCCESS,COST:%lld,FEASIBLE:%d,TIME_MS:%.4f,ITER:%d\n", totalCost, feasible, ms, iterations);
     free(allocationMatrix);
     freeProblem(&problem);
 }
